@@ -7292,10 +7292,10 @@ function resetAchatForm() {
  */
 async function loadFournisseursForAchat() {
     try {
-        console.log('🔄 Chargement des fournisseurs via fournisseurs.php...');
-        console.log('🌐 URL complète:', `${window.location.origin}${API_BASE}/fournisseurs.php`);
+        console.log('🔄 Chargement des fournisseurs via tiers.php...');
+        console.log('🌐 URL complète:', `${window.location.origin}/baba/api/tiers.php?type=fournisseur`);
         
-        const response = await fetch(`${window.location.origin}${API_BASE}/fournisseurs.php`);
+        const response = await fetch(`${window.location.origin}/baba/api/tiers.php?type=fournisseur`);
         
         console.log('📡 Réponse fournisseurs:', response.status, response.statusText);
         console.log('📡 Headers réponse:', [...response.headers.entries()]);
@@ -7367,10 +7367,10 @@ async function loadFournisseursForAchat() {
  */
 async function loadCategoriesForAchat() {
     try {
-        console.log('🔄 Chargement des catégories via categories-list.php...');
-        console.log('🌐 URL complète:', `${window.location.origin}${API_BASE}/categories-list.php`);
+        console.log('🔄 Chargement des catégories via categories.php...');
+        console.log('🌐 URL complète:', `${window.location.origin}/baba/api/categories.php?action=list`);
         
-        const response = await fetch(`${window.location.origin}${API_BASE}/categories-list.php`);
+        const response = await fetch(`${window.location.origin}/baba/api/categories.php?action=list`);
         
         console.log('📡 Réponse catégories:', response.status, response.statusText);
         console.log('📡 Headers réponse:', [...response.headers.entries()]);

@@ -116,8 +116,7 @@ function updateAchatRecap() {
         recapTtc.textContent = `TTC: ${ttc.toFixed(2)} €`;
     }
     
-    // Mettre à jour aussi les champs calculés
-    calculateFinancialsFromTTC();
+    // NOTE: Ne plus appeler calculateFinancialsFromTTC pour éviter la récursion infinie
 }
 
 /**
