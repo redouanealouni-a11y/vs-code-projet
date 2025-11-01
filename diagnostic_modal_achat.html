@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic Modal Achat - YAMO</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .diagnostic {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .title {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin: 15px 0;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            background: #f8f9fa;
+        }
+        .status {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .status.ok { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.warning { background: #fff3cd; color: #856404; }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        .action { background: #28a745; }
+        .action:hover { background: #1e7e34; }
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="diagnostic">
+        <h1 class="title">🔍 Diagnostic Modal Nouvel Achat - YAMO</h1>
+        
+        <div class="section">
+            <h3>🎯 Instructions de diagnostic :</h3>
+            <ol>
+                <li>Vérifiez que l'application YAMO est ouverte (localhost:8080)</li>
+                <li>Cliquez sur les boutons de diagnostic pour analyser les problèmes</li>
+                <li>Consultez les résultats ci-dessous pour identifier la cause</li>
+                <li>Ouvrez la Console (F12) pour voir tous les logs détaillés</li>
+            </ol>
+        </div>
+        
+        <div class="section">
+            <h3>🛠️ Actions de diagnostic :</h3>
+            <button onclick="diagnosticComplet()">🔍 Diagnostic complet</button>
+            <button onclick="diagnosticModal()">📋 Test Modal uniquement</button>
+            <button onclick="diagnosticBouton()">🔘 Test Bouton Nouvel Achat</button>
+            <button onclick="diagnosticFonctions()">⚙️ Test Fonctions JavaScript</button>
+            <button class="action" onclick="testOpenModal()">🚀 Test ouvrir modal</button>
+            <button onclick="effacerLog()">🗑️ Effacer</button>
+        </div>
+        
+        <div id="resultats"></div>
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        let diagCompteur = 0;
+        
+        function log(message, type = 'info') {
+            diagCompteur++;
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('log');
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
+            logElement.innerHTML += `[${timestamp}] ${prefix} ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+            console.log(`Diagnostic [${diagCompteur}]: ${message}`);
+        }
+        
+        function resultat(html, success = false) {
+            document.getElementById('resultats').innerHTML = html;
+        }
+        
+        function effacerLog() {
+            document.getElementById('log').innerHTML = '';
+            document.getElementById('resultats').innerHTML = '';
+            diagCompteur = 0;
+        }
+        
+        function diagnosticModal() {
+            log('🔍 DIAGNOSTIC MODAL ACHAT', 'info');
+            
+            // 1. Vérifier l'existence du modal dans YAMO
+            const modal = document.getElementById('achatModal');
+            let status = '';
+            let details = '';
+            
+            if (!modal) {
+                status = '❌ ERREUR';
+                details = 'Modal avec ID "achatModal" NON TROUVÉ dans le DOM de YAMO';
+                log('❌ Modal achatModal: NON TROUVÉ', 'error');
+                log('📋 Vérifiez que la page YAMO est bien chargée (localhost:8080)', 'warning');
+            } else {
+                const computedStyle = window.getComputedStyle(modal);
+                status = computedStyle.display === 'none' ? '✅ OK (masqué)' : '⚠️ VISIBLE';
+                details = `Modal trouvé ! Style display: ${computedStyle.display}`;
+                log(`✅ Modal achatModal: TROUVÉ (${computedStyle.display})`, 'success');
+            }
+            
+            resultat(`
+                <h3>📋 Résultat Modal :</h3>
+                <div class="status ${status.includes('OK') || status.includes('VISIBLE') ? 'ok' : 'error'}">${status}</div>
+                <p>${details}</p>
+            `, status.includes('OK') || status.includes('VISIBLE'));
+        }
+        
+        function diagnosticBouton() {
+            log('🔍 DIAGNOSTIC BOUTON NOUVEL ACHAT', 'info');
+            
+            const boutons = document.querySelectorAll('button[onclick*="openPurchaseModal"]');
+            let status = '';
+            let details = '';
+            let testScript = '';
+            
+            if (boutons.length === 0) {
+                status = '❌ ERREUR';
+                details = 'Aucun bouton appeler openPurchaseModal() trouvé';
+                log('❌ Bouton openPurchaseModal: NON TROUVÉ', 'error');
+            } else {
+                status = '✅ TROUVÉ';
+                details = `${boutons.length} bouton(s) appellent openPurchaseModal()\n`;
+                boutons.forEach((btn, i) => {
+                    details += `  - Bouton ${i+1}: ${btn.textContent.trim()}\n`;
+                });
+                log(`✅ Boutons openPurchaseModal: ${boutons.length} trouvés`, 'success');
+                
+                testScript = `
+                    <button onclick="testerBouton(${boutons.length})" class="action">
+                        🚀 Test ${boutons.length} bouton(s) ouvert modal
+                    </button>
+                `;
+            }
+            
+            resultat(`
+                <h3>🔘 Résultat Bouton :</h3>
+                <div class="status ${status.includes('TROUVÉ') ? 'ok' : 'error'}">${status}</div>
+                <pre style="white-space: pre-wrap; background: #f8f9fa; padding: 10px; border-radius: 4px;">${details}</pre>
+                ${testScript}
+            `, status.includes('TROUVÉ'));
+        }
+        
+        function diagnosticFonctions() {
+            log('🔍 DIAGNOSTIC FONCTIONS JAVASCRIPT', 'info');
+            
+            const fonctions = ['openPurchaseModal', 'resetAchatForm', 'closeAchatModal'];
+            let results = [];
+            let status = '';
+            
+            fonctions.forEach(fonction => {
+                if (typeof window[fonction] === 'function') {
+                    log(`✅ Fonction ${fonction}: DÉFINIE`, 'success');
+                    results.push(`<div class="status ok">✅ ${fonction}()</div>`);
+                } else {
+                    log(`❌ Fonction ${fonction}: NON DÉFINIE`, 'error');
+                    results.push(`<div class="status error">❌ ${fonction}()</div>`);
+                }
+            });
+            
+            status = results.every(r => r.includes('✅')) ? '✅ COMPLET' : '❌ MANQUANT';
+            
+            resultat(`
+                <h3>⚙️ Résultat Fonctions :</h3>
+                <div class="status ${status.includes('COMPLET') ? 'ok' : 'error'}">${status}</div>
+                <div style="margin-top: 10px;">${results.join('<br>')}</div>
+            `, status.includes('COMPLET'));
+        }
+        
+        function diagnosticComplet() {
+            log('🚀 DIAGNOSTIC COMPLET MODAL ACHAT', 'info');
+            
+            // 1. Modal
+            diagnosticModal();
+            
+            // 2. Bouton
+            setTimeout(() => diagnosticBouton(), 500);
+            
+            // 3. Fonctions
+            setTimeout(() => diagnosticFonctions(), 1000);
+            
+            log('📊 Diagnostic complet terminé', 'success');
+        }
+        
+        function testOpenModal() {
+            log('🚀 TEST OUVERTURE MODAL', 'info');
+            
+            if (typeof openPurchaseModal === 'function') {
+                try {
+                    log('🔧 Appel de openPurchaseModal()...', 'info');
+                    openPurchaseModal();
+                    
+                    setTimeout(() => {
+                        const modal = document.getElementById('achatModal');
+                        if (modal) {
+                            const display = window.getComputedStyle(modal).display;
+                            if (display === 'flex') {
+                                log('🎉 SUCCÈS ! Modal ouvert en display:flex', 'success');
+                                resultat('<div class="status ok">🎉 SUCCÈS ! Le modal s\'est ouvert correctement</div>', true);
+                            } else {
+                                log(`⚠️ ATTENTION: Modal ouvert mais display: ${display}`, 'warning');
+                                resultat(`<div class="status warning">⚠️ Modal ouvert mais style différent: ${display}</div>`, true);
+                            }
+                        } else {
+                            log('❌ Le modal n\'a pas été trouvé après l\'ouverture', 'error');
+                            resultat('<div class="status error">❌ Modal non trouvé après ouverture</div>', false);
+                        }
+                    }, 500);
+                    
+                } catch (error) {
+                    log(`❌ Erreur lors de l'ouverture: ${error.message}`, 'error');
+                    resultat(`<div class="status error">❌ Erreur: ${error.message}</div>`, false);
+                }
+            } else {
+                log('❌ openPurchaseModal() non définie', 'error');
+                resultat('<div class="status error">❌ Fonction openPurchaseModal() non définie</div>', false);
+            }
+        }
+        
+        function testerBouton(index) {
+            const boutons = document.querySelectorAll('button[onclick*="openPurchaseModal"]');
+            if (boutons[index]) {
+                log(`🚀 Test bouton ${index + 1}`, 'info');
+                boutons[index].click();
+            }
+        }
+        
+        // Auto-diagnostic au chargement
+        window.addEventListener('load', () => {
+            log('🔍 Diagnostic initialisé', 'info');
+            log('💡 Ouvrez la Console (F12) pour plus de détails', 'info');
+            setTimeout(() => diagnosticComplet(), 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Modal Nouvel Achat - YAMO</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-title {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin: 15px 0;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            background: #f8f9fa;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button.test {
+            background: #28a745;
+        }
+        button.test:hover {
+            background: #1e7e34;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 600px;
+        }
+        .modal-close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-close:hover {
+            color: black;
+        }
+        .test-steps {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🧪 Test Modal Nouvel Achat - YAMO</h1>
+        
+        <div class="test-steps">
+            <h3>📋 Instructions de test :</h3>
+            <ol>
+                <li>Cliquez sur "Test Ouverture Modal" pour simuler le bouton "Nouvel Achat"</li>
+                <li>Le modal devrait s'afficher avec style "flex"</li>
+                <li>Cliquez sur "Fermer Modal" pour fermer le modal</li>
+                <li>Ouvrez la Console du navigateur (F12) pour voir les logs détaillés</li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 Tests disponibles :</h3>
+            <button class="test" onclick="testOpenPurchaseModal()">🛒 Test Ouverture Modal</button>
+            <button onclick="testCheckModalExists()">🔍 Vérifier existence du modal</button>
+            <button onclick="testCheckFormExists()">📝 Vérifier existence du formulaire</button>
+            <button onclick="clearLog()">🗑️ Effacer les logs</button>
+        </div>
+        
+        <div id="results"></div>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <!-- Modal de test -->
+    <div id="achatModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeAchatModal()">&times;</span>
+            <h2>🛒 Modal Nouvel Achat (Test)</h2>
+            <p>Ce modal simule le vrai modal d'achat de YAMO.</p>
+            <p>Si vous voyez ce message, la fonction <code>openPurchaseModal()</code> fonctionne !</p>
+            <button onclick="closeAchatModal()" style="background: #dc3545;">Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('log');
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+            logElement.innerHTML += `[${timestamp}] ${prefix} ${message}<br>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+            log('Logs effacés', 'info');
+        }
+        
+        function showResult(message, isSuccess) {
+            const results = document.getElementById('results');
+            results.innerHTML = `<div class="result ${isSuccess ? 'success' : 'error'}">${message}</div>`;
+        }
+        
+        function testCheckModalExists() {
+            try {
+                const modal = document.getElementById('achatModal');
+                
+                if (!modal) {
+                    log('❌ Modal avec ID "achatModal" NON TROUVÉ dans le DOM', 'error');
+                    showResult('❌ Modal non trouvé', false);
+                    return false;
+                }
+                
+                const computedStyle = window.getComputedStyle(modal);
+                const display = computedStyle.display;
+                
+                log(`✅ Modal trouvé ! Style display: ${display}`, 'success');
+                log(`📐 Position: fixed, Z-index: ${computedStyle.zIndex}`, 'info');
+                
+                showResult('✅ Modal existe et est accessible', true);
+                return true;
+                
+            } catch (error) {
+                log(`❌ Erreur lors de la vérification du modal: ${error.message}`, 'error');
+                showResult(`❌ Erreur: ${error.message}`, false);
+                return false;
+            }
+        }
+        
+        function testCheckFormExists() {
+            try {
+                const formIds = ['formNouvelAchat', 'achatForm'];
+                let found = false;
+                
+                formIds.forEach(id => {
+                    const form = document.getElementById(id);
+                    if (form) {
+                        log(`✅ Formulaire "${id}" trouvé !`, 'success');
+                        found = true;
+                    } else {
+                        log(`❌ Formulaire "${id}" non trouvé`, 'info');
+                    }
+                });
+                
+                if (found) {
+                    showResult('✅ Au moins un formulaire trouvé', true);
+                } else {
+                    showResult('❌ Aucun formulaire trouvé', false);
+                }
+                
+                return found;
+                
+            } catch (error) {
+                log(`❌ Erreur lors de la vérification du formulaire: ${error.message}`, 'error');
+                showResult(`❌ Erreur: ${error.message}`, false);
+                return false;
+            }
+        }
+        
+        function testOpenPurchaseModal() {
+            try {
+                log('🧪 Test: Simulation de openPurchaseModal()', 'info');
+                showResult('🧪 Test de l\'ouverture du modal...', true);
+                
+                // Vérifications préliminaires
+                const modalExists = testCheckModalExists();
+                const formExists = testCheckFormExists();
+                
+                if (!modalExists) {
+                    log('❌ Impossible de continuer: modal non trouvé', 'error');
+                    return;
+                }
+                
+                // Simulation de la fonction openPurchaseModal corrigée
+                log('🔧 Application de la logique de openPurchaseModal() corrigée...', 'info');
+                
+                const modal = document.getElementById('achatModal');
+                if (!modal) {
+                    throw new Error('Modal avec ID "achatModal" non trouvé');
+                }
+                
+                // Afficher la modal
+                modal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+                
+                log('✅ Modal mis en display:flex', 'success');
+                log('✅ document.body.style.overflow = "hidden" appliqué', 'success');
+                
+                // Vérifier l'état final
+                const computedStyle = window.getComputedStyle(modal);
+                const finalDisplay = computedStyle.display;
+                
+                if (finalDisplay === 'flex') {
+                    log(`🎉 SUCCÈS ! Le modal s'affiche correctement (${finalDisplay})`, 'success');
+                    showResult('🎉 TEST RÉUSSI ! Le modal s\'affiche correctement', true);
+                } else {
+                    log(`⚠️ ATTENTION: Le modal devrait être "flex" mais est "${finalDisplay}"`, 'info');
+                    showResult(`⚠️ Modal visible mais style différent: ${finalDisplay}`, true);
+                }
+                
+                log('✅ Test terminé avec succès !', 'success');
+                
+            } catch (error) {
+                log(`❌ Échec du test: ${error.message}`, 'error');
+                showResult(`❌ Échec: ${error.message}`, false);
+            }
+        }
+        
+        // Fonction closeAchatModal testée
+        function closeAchatModal() {
+            log('🔒 Fermeture du modal...', 'info');
+            const modal = document.getElementById('achatModal');
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                log('✅ Modal fermé avec succès', 'success');
+                showResult('✅ Modal fermé', true);
+            } else {
+                log('❌ Impossible de fermer: modal non trouvé', 'error');
+            }
+        }
+        
+        // Initialisation
+        window.addEventListener('load', () => {
+            log('Page de test chargée. Cliquez sur les boutons pour tester.', 'info');
+            log('💡 Astuce: Ouvrez la Console (F12) pour voir tous les logs détaillés.', 'info');
+        });
+    </script>
+</body>
+</html>

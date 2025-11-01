@@ -7197,10 +7197,20 @@ window.deletePurchase = deletePurchase;
 
 // === NOUVELLES FONCTIONS MODAL ACHAT ===
 /**
- * Ouvre la modal d'ajout d'achat
+ * Ouvre la modal d'ajout d'achat - VERSION UNIFIÉE
  */
 function openPurchaseModal() {
-    console.log('🛒 Ouverture modal nouvel achat...');
+    console.log('🛒 Ouverture modal nouvel achat (unifiée)...');
+    
+    // Afficher la modal
+    const modal = document.getElementById('achatModal');
+    if (!modal) {
+        console.error('❌ Modal avec ID "achatModal" non trouvé');
+        return;
+    }
+    
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
     
     // Réinitialiser le formulaire
     resetAchatForm();
@@ -7210,17 +7220,13 @@ function openPurchaseModal() {
     loadCategoriesForAchat();
     loadComptesForAchat();
     
-    // Afficher la modal
-    const modal = document.getElementById('achatModal');
-    if (modal) {
-        modal.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-        
-        // Focus sur le premier champ
-        setTimeout(() => {
-            const firstInput = document.getElementById('achat-date');
-            if (firstInput) firstInput.focus();
-        }, 100);
+    console.log('✅ Modal affiché avec succès');
+    
+    // Focus sur le premier champ
+    setTimeout(() => {
+        const firstInput = document.getElementById('achat-date') || document.getElementById('formNouvelAchat-date');
+        if (firstInput) firstInput.focus();
+    }, 100);
     }
 }
 
@@ -7239,20 +7245,35 @@ function closeAchatModal() {
  * Réinitialise le formulaire d'achat
  */
 function resetAchatForm() {
-    const form = document.getElementById('achatForm');
-    if (form) form.reset();
+    console.log('🔄 Réinitialisation du formulaire achat (version unifiée)...');
+    
+    // Essayer plusieurs IDs de formulaires possibles
+    let form = document.getElementById('formNouvelAchat') || 
+               document.getElementById('achatForm') ||
+               document.querySelector('form[action*="achat"]');
+    
+    if (!form) {
+        console.error('❌ Formulaire d\'achat non trouvé');
+        return;
+    }
+    
+    form.reset();
     
     // Définir la date par défaut (aujourd'hui)
     const today = new Date().toISOString().split('T')[0];
-    const dateInput = document.getElementById('achat-date');
+    const dateInput = document.getElementById('achat-date') || document.getElementById('formNouvelAchat-date');
     if (dateInput) dateInput.value = today;
     
     // Réinitialiser le statut par défaut
-    const statutSelect = document.getElementById('achat-statut');
+    const statutSelect = document.getElementById('achat-statut') || document.getElementById('formNouvelAchat-statut');
     if (statutSelect) statutSelect.value = 'a_payer';
     
-    // Mettre à jour le résumé
-    updateAchatSummary();
+    // Mettre à jour le résumé si la fonction existe
+    if (typeof updateAchatSummary === 'function') {
+        updateAchatSummary();
+    }
+    
+    console.log('✅ Formulaire réinitialisé avec succès');
 }
 
 /**
@@ -7898,79 +7919,25 @@ function formatDate(dateString) {
 }
 
 // Fonctions d'ouverture/fermeture du modal
+// ✅ FONCTION UNIFIÉE - Redirige vers openPurchaseModal
 function openAchatModal() {
-    const modal = document.getElementById('achatModal');
-    if (modal) {
-        modal.style.display = 'block';
-        console.log('📋 Ouverture modal nouvel achat...');
-        
-        // Réinitialiser le formulaire
-        resetAchatForm();
-        
-        // Charger les fournisseurs depuis la base de données
-        loadFournisseurs();
-        
-        // Charger les catégories depuis la base de données
-        loadCategories();
-        
-        // Charger les autres listes déroulantes
-        loadAchatDropdowns();
-        
-        // Synchroniser les données entre onglets
-        syncTTCBetweenTabs();
-        
-        console.log('✅ Modal nouvel achat initialisé');
-    }
+    console.log('📋 openAchatModal() redirigé vers openPurchaseModal()');
+    openPurchaseModal();
 }
 
+// ✅ FONCTION CORRIGÉE - VERSION UNIFIÉE
 function closeAchatModal() {
+    console.log('🔒 Fermeture modal achat...');
     const modal = document.getElementById('achatModal');
     if (modal) {
         modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        console.log('✅ Modal fermée');
     }
 }
 
-function resetAchatForm() {
-    console.log('🔄 Réinitialisation du formulaire achat...');
-    
-    const form = document.getElementById('formNouvelAchat');
-    if (form) {
-        form.reset();
-    }
-    
-    // Vider le tableau des fichiers uploadés
-    uploadedFiles = [];
-    const uploadedFilesDiv = document.getElementById('uploaded-files');
-    if (uploadedFilesDiv) {
-        uploadedFilesDiv.innerHTML = '';
-    }
-    
-    // Réinitialiser le taux TVA par défaut
-    const tauxTVA = document.getElementById('achat-taux-tva');
-    if (tauxTVA) {
-        tauxTVA.value = '20';
-    }
-    
-    // Réinitialiser la date de facture avec la date du jour
-    const dateFacture = document.getElementById('achat-date-facture');
-    if (dateFacture) {
-        dateFacture.value = new Date().toISOString().split('T')[0];
-    }
-    
-    // Réinitialiser les champs financiers
-    const montantHT = document.getElementById('achat-montant-ht');
-    const montantTTCCalcul = document.getElementById('achat-montant-ttc-display');
-    if (montantHT) montantHT.value = '';
-    if (montantTTCCalcul) montantTTCCalcul.value = '';
-    
-    // Mettre à jour le récapitulatif
-    updateAchatRecap();
-    
-    console.log('✅ Formulaire réinitialisé');
-    
-    // Revenir au premier onglet
-    setTimeout(() => switchAchatTab('main-info'), 100);
-}
+// ✅ SUPPRIMÉ - Doublon de resetAchatForm()
+// La version unifiée est définie plus haut
 
 // Chargement des listes déroulantes
 async function loadAchatDropdowns() {
