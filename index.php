@@ -593,6 +593,41 @@
             border-radius: 0 0 8px 8px;
         }
 
+        /* Footer fixe en bas du modal d'achat */
+        .large-modal .modal-body {
+            max-height: calc(90vh - 200px);
+            overflow-y: auto;
+            padding-bottom: 0;
+        }
+
+        .large-modal .sticky-footer {
+            position: sticky;
+            bottom: 0;
+            background: #f8fafc;
+            border-top: 1px solid #e5e7eb;
+            padding: 20px;
+            margin-top: 0;
+            z-index: 10;
+            border-radius: 0;
+            flex-shrink: 0;
+        }
+
+        .large-modal .sticky-footer .flex {
+            width: 100%;
+        }
+
+        .btn-large {
+            padding: 12px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            min-width: 200px;
+        }
+
+        /* Améliorer l'espacement pour le contenu scrollable */
+        .large-modal .tab-content {
+            padding-bottom: 20px;
+        }
+
         .btn {
             padding: 10px 20px;
             border: none;
@@ -5734,14 +5769,16 @@
                     </div>
                 </div>
 
-                <!-- Footer -->
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" onclick="closeAchatModal()">
-                        Annuler
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Enregistrer
-                    </button>
+                <!-- Boutons d'action en bas du modal -->
+                <div class="modal-footer sticky-footer">
+                    <div class="flex justify-between items-center">
+                        <button type="button" class="btn btn-secondary" onclick="closeAchatModal()">
+                            <i class="fas fa-times mr-2"></i>Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <i class="fas fa-save mr-2"></i>Enregistrer & Fermer
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
