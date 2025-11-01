@@ -7227,7 +7227,6 @@ function openPurchaseModal() {
         const firstInput = document.getElementById('achat-date') || document.getElementById('formNouvelAchat-date');
         if (firstInput) firstInput.focus();
     }, 100);
-    }
 }
 
 /**
@@ -7919,13 +7918,11 @@ function formatDate(dateString) {
 }
 
 // Fonctions d'ouverture/fermeture du modal
-// ✅ FONCTION UNIFIÉE - Redirige vers openPurchaseModal
 function openAchatModal() {
     console.log('📋 openAchatModal() redirigé vers openPurchaseModal()');
     openPurchaseModal();
 }
 
-// ✅ FONCTION CORRIGÉE - VERSION UNIFIÉE
 function closeAchatModal() {
     console.log('🔒 Fermeture modal achat...');
     const modal = document.getElementById('achatModal');
@@ -7934,9 +7931,10 @@ function closeAchatModal() {
         document.body.style.overflow = 'auto';
         console.log('✅ Modal fermée');
     }
+
 }
 
-// ✅ SUPPRIMÉ - Doublon de resetAchatForm()
+// SUPPRIMÉ - Doublon de resetAchatForm()
 // La version unifiée est définie plus haut
 
 // Chargement des listes déroulantes
