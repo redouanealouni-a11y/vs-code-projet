@@ -385,15 +385,13 @@ try {
         }
         
         // Soft delete en désactivant la catégorie
-        $updated = $db->update(
-            'categories_pieces_achat',
-            ['actif' => false, 'updated_at' => date('Y-m-d H:i:s')],
-            'id = ?',
-            [$categoryId]
-        );
+        $sql = 'UPDATE categories_pieces_achat SET actif = ?, updated_at = ? WHERE id = ?';
+        $params = [false, date('Y-m-d H:i:s'), $categoryId];
         
-        if (!$updated) {
-            handleError('Erreur lors de la suppression', 500);
+        $updated = $db->execute($sql, $params);
+        
+        if ($updated === 0) {
+            handleError('Catégorie non trouvée ou déjà supprimée', 404);
         }
         
         jsonResponse([

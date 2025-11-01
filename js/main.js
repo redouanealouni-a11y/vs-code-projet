@@ -8536,8 +8536,12 @@ async function deleteCategory(categorieId) {
     
     try {
         // API_BASE est déjà définie globalement
-        const response = await fetch(`${API_BASE}/categories.php?id=${categorieId}`, {
-            method: 'DELETE'
+        const response = await fetch(`${API_BASE}/categories.php`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ id: categorieId })
         });
         
         if (!response.ok) {

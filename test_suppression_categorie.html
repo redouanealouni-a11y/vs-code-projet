@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Suppression Catégorie - YAMO</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-title {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 4px solid #007bff;
+            background: #f8f9fa;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        input, select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="test-title">🧪 Test Suppression Catégorie - YAMO</h1>
+        
+        <div class="test-section">
+            <h3>📋 Tests disponibles :</h3>
+            <button onclick="testLoadCategories()">1. Charger les catégories</button>
+            <button onclick="testDeleteCategory()">2. Tester suppression catégorie</button>
+            <button onclick="testModifyAndDelete()">3. Modif → Suppr → Vérif</button>
+            <button onclick="clearLog()">🗑️ Effacer les logs</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>⚙️ Configuration :</h3>
+            <label>URL API :</label>
+            <input type="text" id="apiUrl" value="http://localhost:8080/api" style="width: 300px;">
+            <br>
+            <label>ID Catégorie à supprimer :</label>
+            <select id="categorySelect"></select>
+            <button onclick="refreshCategories()">🔄 Actualiser la liste</button>
+        </div>
+        
+        <div id="results"></div>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('log');
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+            logElement.innerHTML += `[${timestamp}] ${prefix} ${message}<br>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+        
+        function showResult(message, isSuccess) {
+            const results = document.getElementById('results');
+            results.innerHTML = `<div class="result ${isSuccess ? 'success' : 'error'}">${message}</div>`;
+        }
+        
+        async function loadCategories() {
+            try {
+                log('Chargement des catégories...');
+                const response = await fetch(`${API_BASE}/categories.php`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.message || 'Erreur inconnue lors du chargement');
+                }
+                
+                return data.data || [];
+            } catch (error) {
+                log(`Erreur lors du chargement: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+        
+        async function testLoadCategories() {
+            try {
+                showResult('🔄 Test de chargement des catégories...', true);
+                const categories = await loadCategories();
+                
+                log(`✅ ${categories.length} catégories chargées`, 'success');
+                
+                // Mettre à jour le select
+                const select = document.getElementById('categorySelect');
+                select.innerHTML = categories.map(cat => 
+                    `<option value="${cat.id}">${cat.nom || cat.name} (ID: ${cat.id})</option>`
+                ).join('');
+                
+                showResult(`✅ Test réussi ! ${categories.length} catégories trouvées`, true);
+            } catch (error) {
+                log(`❌ Échec du test: ${error.message}`, 'error');
+                showResult(`❌ Échec: ${error.message}`, false);
+            }
+        }
+        
+        async function testDeleteCategory() {
+            const categoryId = document.getElementById('categorySelect').value;
+            
+            if (!categoryId) {
+                showResult('❌ Veuillez sélectionner une catégorie', false);
+                return;
+            }
+            
+            try {
+                showResult(`🗑️ Test de suppression de la catégorie ${categoryId}...`, true);
+                log(`Suppression de la catégorie ID: ${categoryId}`);
+                
+                const response = await fetch(`${API_BASE}/categories.php`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: parseInt(categoryId) })
+                });
+                
+                log(`Réponse HTTP: ${response.status} ${response.statusText}`);
+                
+                if (!response.ok) {
+                    let errorMessage = `HTTP ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        errorMessage = errorData.message || errorMessage;
+                    } catch {
+                        const text = await response.text();
+                        log(`Contenu de réponse: ${text}`);
+                        const match = text.match(/<b>(.*?)<\/b>/);
+                        if (match) {
+                            errorMessage = match[1].replace(/<[^>]*>/g, '');
+                        }
+                    }
+                    throw new Error(errorMessage);
+                }
+                
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error(result.message || 'Erreur de suppression');
+                }
+                
+                log(`✅ Suppression réussie: ${result.message}`, 'success');
+                showResult('✅ Test de suppression RÉUSSI !', true);
+                
+                // Actualiser la liste
+                await testLoadCategories();
+                
+            } catch (error) {
+                log(`❌ Échec de la suppression: ${error.message}`, 'error');
+                showResult(`❌ Échec: ${error.message}`, false);
+            }
+        }
+        
+        async function testModifyAndDelete() {
+            try {
+                showResult('🔄 Test complet: Modification → Suppression → Vérification...', true);
+                
+                // 1. Charger les catégories
+                const categories = await loadCategories();
+                
+                if (categories.length === 0) {
+                    throw new Error('Aucune catégorie disponible pour le test');
+                }
+                
+                const testCategory = categories[0];
+                log(`Utilisation de la catégorie: ${testCategory.nom || testCategory.name} (ID: ${testCategory.id})`);
+                
+                // 2. Modifier la catégorie (ajouter suffixe TEST)
+                const originalName = testCategory.nom || testCategory.name;
+                const newName = originalName + '_TEST_' + Date.now();
+                
+                log(`Modification du nom: ${originalName} → ${newName}`);
+                const updateResponse = await fetch(`${API_BASE}/categories.php?id=${testCategory.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        nom: newName,
+                        description: 'Test modification - ' + new Date().toLocaleString()
+                    })
+                });
+                
+                if (!updateResponse.ok) {
+                    throw new Error(`Modification échouée: ${updateResponse.status}`);
+                }
+                
+                const updateResult = await updateResponse.json();
+                
+                if (!updateResult.success) {
+                    throw new Error(updateResult.message || 'Erreur de modification');
+                }
+                
+                log(`✅ Modification réussie: ${updateResult.message}`, 'success');
+                
+                // 3. Supprimer la catégorie modifiée
+                log(`Suppression de la catégorie modifiée...`);
+                const deleteResponse = await fetch(`${API_BASE}/categories.php`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: testCategory.id })
+                });
+                
+                if (!deleteResponse.ok) {
+                    throw new Error(`Suppression échouée: ${deleteResponse.status}`);
+                }
+                
+                const deleteResult = await deleteResponse.json();
+                
+                if (!deleteResult.success) {
+                    throw new Error(deleteResult.message || 'Erreur de suppression');
+                }
+                
+                log(`✅ Suppression réussie: ${deleteResult.message}`, 'success');
+                
+                // 4. Vérifier que la catégorie n'est plus dans la liste
+                await new Promise(resolve => setTimeout(resolve, 500)); // Attendre un peu
+                const newCategories = await loadCategories();
+                const stillExists = newCategories.some(cat => cat.id === testCategory.id);
+                
+                if (stillExists) {
+                    throw new Error('La catégorie supprimée apparaît encore dans la liste');
+                }
+                
+                log(`✅ Vérification réussie: La catégorie a bien été supprimée`, 'success');
+                showResult('🎉 Test complet RÉUSSI ! Toutes les opérations fonctionnent correctement.', true);
+                
+            } catch (error) {
+                log(`❌ Échec du test complet: ${error.message}`, 'error');
+                showResult(`❌ Échec: ${error.message}`, false);
+            }
+        }
+        
+        async function refreshCategories() {
+            try {
+                await testLoadCategories();
+            } catch (error) {
+                log(`Erreur lors de l'actualisation: ${error.message}`, 'error');
+            }
+        }
+        
+        // Charger les catégories au démarrage
+        window.addEventListener('load', () => {
+            log('Page chargée. Cliquez sur "Charger les catégories" pour commencer.', 'info');
+            testLoadCategories().catch(err => {
+                log(`Impossible de charger les catégories: ${err.message}`, 'error');
+            });
+        });
+    </script>
+</body>
+</html>
