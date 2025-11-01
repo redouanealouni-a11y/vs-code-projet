@@ -6757,12 +6757,29 @@ async function loadAchatsCategories() {
         let categories = [];
         
         if (response.ok) {
-            const result = await response.json();
-            if (result.success && result.data) {
-                categories = result.data;
-            } else {
-                console.warn('API ne retourne pas de données, utilisation des catégories par défaut');
-                categories = getDefaultCategories();
+            try {
+                const result = await response.json();
+                if (result.success && result.data) {
+                    categories = result.data;
+                } else {
+                    console.warn('API ne retourne pas de données, utilisation des catégories par défaut');
+                    categories = getDefaultCategories();
+                }
+            } catch (jsonError) {
+                // Si le JSON échoue, extraire le message d'erreur du HTML
+                const errorText = await response.text();
+                console.error('Erreur de parsing JSON:', jsonError);
+                console.error('Réponse reçue:', errorText);
+                
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        throw new Error(match[1]);
+                    } else if (errorText.length < 200) {
+                        throw new Error(errorText.replace(/<[^>]*>/g, '').trim());
+                    }
+                }
+                throw new Error('Réponse serveur invalide');
             }
         } else {
             console.warn('Erreur API, utilisation des catégories par défaut');
@@ -7272,6 +7289,27 @@ async function loadFournisseursForAchat() {
 async function loadCategoriesForAchat() {
     try {
         const response = await fetch('api/categories.php');
+        
+        if (!response.ok) {
+            // Essayer d'extraire un message d'erreur du HTML
+            let errorMessage = `Erreur HTTP ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch (jsonError) {
+                const errorText = await response.text();
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        errorMessage = match[1];
+                    } else if (errorText.length < 200) {
+                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
+                    }
+                }
+            }
+            throw new Error(errorMessage);
+        }
+        
         const data = await response.json();
         
         const select = document.getElementById('achat-categorie-pieces');
@@ -8153,7 +8191,24 @@ async function loadCategories() {
         const response = await fetch(`${API_BASE}/categories.php`);
         
         if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            // Essayer de parser la réponse en JSON, sinon extraire le message d'erreur du HTML
+            let errorMessage = `Erreur HTTP ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch (jsonError) {
+                // Si le JSON échoue, extraire le message d'erreur du HTML
+                const errorText = await response.text();
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        errorMessage = match[1];
+                    } else if (errorText.length < 200) {
+                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
+                    }
+                }
+            }
+            throw new Error(errorMessage);
         }
         
         const data = await response.json();
@@ -8355,7 +8410,24 @@ async function loadCategoriesList() {
         const response = await fetch(`${API_BASE}/categories.php`);
         
         if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            // Essayer de parser la réponse en JSON, sinon extraire le message d'erreur du HTML
+            let errorMessage = `Erreur HTTP ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch (jsonError) {
+                // Si le JSON échoue, extraire le message d'erreur du HTML
+                const errorText = await response.text();
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        errorMessage = match[1];
+                    } else if (errorText.length < 200) {
+                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
+                    }
+                }
+            }
+            throw new Error(errorMessage);
         }
         
         const data = await response.json();
@@ -8469,7 +8541,24 @@ async function deleteCategory(categorieId) {
         });
         
         if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            // Essayer de parser la réponse en JSON, sinon extraire le message d'erreur du HTML
+            let errorMessage = `Erreur HTTP ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch (jsonError) {
+                // Si le JSON échoue, extraire le message d'erreur du HTML
+                const errorText = await response.text();
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        errorMessage = match[1];
+                    } else if (errorText.length < 200) {
+                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
+                    }
+                }
+            }
+            throw new Error(errorMessage);
         }
         
         const result = await response.json();
@@ -8626,7 +8715,24 @@ async function main_loadCategoryData(categorieId) {
         const response = await fetch(`${API_BASE}/categories.php?id=${validId}`);
         
         if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            // Essayer de parser la réponse en JSON, sinon extraire le message d'erreur du HTML
+            let errorMessage = `Erreur HTTP ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch (jsonError) {
+                // Si le JSON échoue, extraire le message d'erreur du HTML
+                const errorText = await response.text();
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        errorMessage = match[1];
+                    } else if (errorText.length < 200) {
+                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
+                    }
+                }
+            }
+            throw new Error(errorMessage);
         }
         
         const data = await response.json();
@@ -8748,9 +8854,25 @@ async function saveCategory(event) {
         console.log('📡 Réponse reçue - Status:', response.status, 'OK:', response.ok);
         
         if (!response.ok) {
-            const errorText = await response.text();
-            console.error('❌ Erreur HTTP:', response.status, errorText);
-            throw new Error(`Erreur HTTP ${response.status}: ${errorText}`);
+            // Essayer de parser la réponse en JSON, sinon extraire le message d'erreur du HTML
+            let errorMessage = `Erreur HTTP ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch (jsonError) {
+                // Si le JSON échoue, extraire le message d'erreur du HTML
+                const errorText = await response.text();
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        errorMessage = match[1];
+                    } else if (errorText.length < 200) {
+                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
+                    }
+                }
+            }
+            console.error('❌ Erreur API:', errorMessage);
+            throw new Error(errorMessage);
         }
         
         const result = await response.json();
@@ -8885,9 +9007,25 @@ async function saveCategoryWithData(event, categorieData, isEdit) {
         console.log('📡 Réponse reçue - Status:', response.status, 'OK:', response.ok);
         
         if (!response.ok) {
-            const errorText = await response.text();
-            console.error('❌ Erreur HTTP:', response.status, errorText);
-            throw new Error(`Erreur HTTP ${response.status}: ${errorText}`);
+            // Essayer de parser la réponse en JSON, sinon extraire le message d'erreur du HTML
+            let errorMessage = `Erreur HTTP ${response.status}`;
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorData.error || errorMessage;
+            } catch (jsonError) {
+                // Si le JSON échoue, extraire le message d'erreur du HTML
+                const errorText = await response.text();
+                if (errorText.includes('<br />')) {
+                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                    if (match) {
+                        errorMessage = match[1];
+                    } else if (errorText.length < 200) {
+                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
+                    }
+                }
+            }
+            console.error('❌ Erreur API:', errorMessage);
+            throw new Error(errorMessage);
         }
         
         const result = await response.json();
