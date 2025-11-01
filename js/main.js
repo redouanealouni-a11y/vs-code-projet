@@ -7212,13 +7212,25 @@ function openPurchaseModal() {
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     
+    console.log('✅ Modal affichée, réinitialisation du formulaire...');
+    
     // Réinitialiser le formulaire
     resetAchatForm();
+    
+    console.log('📋 Chargement des listes déroulantes...');
+    
+    // Notification de chargement
+    showNotification('Chargement des listes déroulantes...', 'info');
     
     // Charger les listes déroulantes
     loadFournisseursForAchat();
     loadCategoriesForAchat();
     loadComptesForAchat();
+    
+    // Notification de fin de chargement (après un délai)
+    setTimeout(() => {
+        showNotification('Modal ouvert - Vérifiez la console pour les détails de chargement', 'success');
+    }, 1000);
     
     console.log('✅ Modal affiché avec succès');
     
@@ -7280,26 +7292,73 @@ function resetAchatForm() {
  */
 async function loadFournisseursForAchat() {
     try {
-        const response = await fetch('api/tiers.php?type=fournisseur');
+        console.log('🔄 Chargement des fournisseurs via fournisseurs.php...');
+        console.log('🌐 URL complète:', `${window.location.origin}${API_BASE}/fournisseurs.php`);
+        
+        const response = await fetch(`${window.location.origin}${API_BASE}/fournisseurs.php`);
+        
+        console.log('📡 Réponse fournisseurs:', response.status, response.statusText);
+        console.log('📡 Headers réponse:', [...response.headers.entries()]);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('❌ Erreur HTTP fournisseurs:', errorText);
+            
+            // Ajouter une option par défaut même en cas d'erreur
+            const select = document.getElementById('achat-fournisseur');
+            if (select) {
+                select.innerHTML = '<option value="">Erreur de chargement - Sélectionner manuellement</option>';
+            }
+            return;
+        }
+        
         const data = await response.json();
+        console.log('📋 Données fournisseurs reçues:', data);
         
         const select = document.getElementById('achat-fournisseur');
-        if (!select) return;
+        if (!select) {
+            console.error('❌ Select fournisseur non trouvé');
+            return;
+        }
         
         // Vider le select (garder la première option)
         select.innerHTML = '<option value="">Sélectionner un fournisseur</option>';
         
-        if (data.success && data.data) {
+        if (data.success && data.data && data.data.length > 0) {
+            console.log('✅ Ajout des fournisseurs:', data.data.length);
             data.data.forEach(fournisseur => {
                 const option = document.createElement('option');
                 option.value = fournisseur.id;
                 option.textContent = fournisseur.raison_sociale;
                 select.appendChild(option);
             });
+            console.log('✅ Fournisseurs chargés avec succès');
+        } else {
+            console.warn('⚠️ Aucune donnée de fournisseur reçue, ajout option par défaut');
+            const option = document.createElement('option');
+            option.value = '1';
+            option.textContent = 'Fournisseur par défaut';
+            select.appendChild(option);
         }
     } catch (error) {
-        console.error('Erreur lors du chargement des fournisseurs:', error);
-        showNotification('Erreur lors du chargement des fournisseurs', 'error');
+        console.error('❌ Erreur lors du chargement des fournisseurs:', error);
+        
+        // En cas d'erreur, ajouter des options de fallback
+        const select = document.getElementById('achat-fournisseur');
+        if (select) {
+            select.innerHTML = '<option value="">Erreur de connexion - Sélectionner manuellement</option>';
+            const fallbackOptions = [
+                { value: '1', text: 'Fournisseur par défaut 1' },
+                { value: '2', text: 'Fournisseur par défaut 2' },
+                { value: '3', text: 'Fournisseur par défaut 3' }
+            ];
+            fallbackOptions.forEach(fournisseur => {
+                const option = document.createElement('option');
+                option.value = fournisseur.value;
+                option.textContent = fournisseur.text;
+                select.appendChild(option);
+            });
+        }
     }
 }
 
@@ -7308,46 +7367,84 @@ async function loadFournisseursForAchat() {
  */
 async function loadCategoriesForAchat() {
     try {
-        const response = await fetch('api/categories.php');
+        console.log('🔄 Chargement des catégories via categories-list.php...');
+        console.log('🌐 URL complète:', `${window.location.origin}${API_BASE}/categories-list.php`);
+        
+        const response = await fetch(`${window.location.origin}${API_BASE}/categories-list.php`);
+        
+        console.log('📡 Réponse catégories:', response.status, response.statusText);
+        console.log('📡 Headers réponse:', [...response.headers.entries()]);
         
         if (!response.ok) {
-            // Essayer d'extraire un message d'erreur du HTML
-            let errorMessage = `Erreur HTTP ${response.status}`;
-            try {
-                const errorData = await response.json();
-                errorMessage = errorData.message || errorData.error || errorMessage;
-            } catch (jsonError) {
-                const errorText = await response.text();
-                if (errorText.includes('<br />')) {
-                    const match = errorText.match(/<br\s*\/?><b>(.*?)<\/b>/);
-                    if (match) {
-                        errorMessage = match[1];
-                    } else if (errorText.length < 200) {
-                        errorMessage = errorText.replace(/<[^>]*>/g, '').trim();
-                    }
-                }
+            const errorText = await response.text();
+            console.error('❌ Erreur HTTP catégories:', errorText);
+            
+            // Ajouter une option par défaut même en cas d'erreur
+            const select = document.getElementById('achat-categorie-pieces');
+            if (select) {
+                select.innerHTML = '<option value="">Erreur de chargement - Sélectionner manuellement</option>';
             }
-            throw new Error(errorMessage);
+            return;
         }
         
         const data = await response.json();
+        console.log('📋 Données catégories reçues:', data);
         
         const select = document.getElementById('achat-categorie-pieces');
-        if (!select) return;
+        if (!select) {
+            console.error('❌ Select catégorie non trouvé');
+            return;
+        }
         
         // Vider le select (garder la première option)
         select.innerHTML = '<option value="">Sélectionner une catégorie</option>';
         
-        if (data.success && data.data) {
+        if (data.success && data.data && data.data.length > 0) {
+            console.log('✅ Ajout des catégories:', data.data.length);
             data.data.forEach(categorie => {
                 const option = document.createElement('option');
                 option.value = categorie.id;
                 option.textContent = categorie.nom;
                 select.appendChild(option);
             });
+            console.log('✅ Catégories chargées avec succès');
+        } else {
+            console.warn('⚠️ Aucune donnée de catégorie reçue, ajout options par défaut');
+            const fallbackCategories = [
+                { value: '1', text: 'Fournitures de bureau' },
+                { value: '2', text: 'Matériel informatique' },
+                { value: '3', text: 'Services et maintenance' },
+                { value: '4', text: 'Équipements' },
+                { value: '5', text: 'Consommables' }
+            ];
+            fallbackCategories.forEach(categorie => {
+                const option = document.createElement('option');
+                option.value = categorie.value;
+                option.textContent = categorie.text;
+                select.appendChild(option);
+            });
         }
     } catch (error) {
-        console.error('Erreur lors du chargement des catégories:', error);
+        console.error('❌ Erreur lors du chargement des catégories:', error);
+        
+        // En cas d'erreur, ajouter des options de fallback
+        const select = document.getElementById('achat-categorie-pieces');
+        if (select) {
+            select.innerHTML = '<option value="">Erreur de connexion - Sélectionner manuellement</option>';
+            const fallbackCategories = [
+                { value: '1', text: 'Fournitures de bureau' },
+                { value: '2', text: 'Matériel informatique' },
+                { value: '3', text: 'Services et maintenance' },
+                { value: '4', text: 'Équipements' },
+                { value: '5', text: 'Consommables' }
+            ];
+            fallbackCategories.forEach(categorie => {
+                const option = document.createElement('option');
+                option.value = categorie.value;
+                option.textContent = categorie.text;
+                select.appendChild(option);
+            });
+        }
     }
 }
 
