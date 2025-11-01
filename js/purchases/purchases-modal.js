@@ -73,7 +73,7 @@ function closeAchatModal() {
  * Réinitialise le formulaire d'achat (VERSION UNIFIÉE)
  */
 function resetAchatForm() {
-    const form = document.getElementById('form-achat') || modal?.querySelector('form');
+    const form = document.getElementById('formNouvelAchat');
     if (form) {
         form.reset();
         console.log('🔄 Formulaire achat réinitialisé');

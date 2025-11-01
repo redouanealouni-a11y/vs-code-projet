@@ -487,3 +487,86 @@ function renderCategoriesList(categories) {
         console.log('⚠️ Aucune catégorie trouvée');
     }
 }
+
+/**
+ * Affiche le tableau des achats
+ */
+function renderAchatsTable(data) {
+    const tableBody = document.getElementById('achats-table');
+    if (!tableBody) {
+        console.error('❌ Table des achats non trouvée');
+        return;
+    }
+    
+    if (!data || data.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="10" class="text-center py-8">
+                    <i class="fas fa-inbox text-gray-400 text-4xl mb-4"></i>
+                    <p class="text-gray-500">Aucun achat enregistré</p>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    let html = '';
+    data.forEach(achat => {
+        html += `
+            <tr>
+                <td>${achat.id || ''}</td>
+                <td>${formatDate(achat.date_facture) || ''}</td>
+                <td>${achat.numero_facture || ''}</td>
+                <td>${achat.fournisseur_nom || ''}</td>
+                <td>${achat.categorie_nom || ''}</td>
+                <td class="text-right">${formatAmount(achat.montant_ttc) || '0,00'} €</td>
+                <td>${achat.reference_piece || ''}</td>
+                <td>${achat.statut || ''}</td>
+                <td>
+                    <div class="flex gap-2">
+                        <button class="btn btn-sm btn-info" onclick="editAchat(${achat.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteAchat(${achat.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableBody.innerHTML = html;
+    console.log(`✅ ${data.length} achats affichés`);
+}
+
+/**
+ * Formate un montant
+ */
+function formatAmount(amount) {
+    if (!amount) return '0,00';
+    return parseFloat(amount).toLocaleString('fr-FR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).replace(/\s/g, '');
+}
+
+/**
+ * Édite un achat
+ */
+function editAchat(id) {
+    console.log('✏️ Édition achat:', id);
+    // TODO: Implémenter l'édition
+    alert('Fonction d\'édition en cours de développement');
+}
+
+/**
+ * Supprime un achat
+ */
+function deleteAchat(id) {
+    if (confirm('Voulez-vous vraiment supprimer cet achat ?')) {
+        console.log('🗑️ Suppression achat:', id);
+        // TODO: Implémenter la suppression
+        alert('Fonction de suppression en cours de développement');
+    }
+}
