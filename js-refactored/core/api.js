@@ -86,8 +86,25 @@ class APIClient {
             
             // Handle non-OK responses
             if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.message || `Erreur HTTP: ${response.status}`);
+                // Try to parse as JSON first, fallback to text
+                let errorMessage = `Erreur HTTP: ${response.status}`;
+                try {
+                    const errorData = await response.json();
+                    errorMessage = errorData.message || errorData.error || errorMessage;
+                } catch (jsonError) {
+                    // If JSON parsing fails, try to extract meaningful info from HTML
+                    const responseText = await response.text();
+                    if (responseText.includes('<br />')) {
+                        // Extract PHP error message from HTML
+                        const match = responseText.match(/<br\s*\/?><b>(.*?)<\/b>/);
+                        if (match) {
+                            errorMessage = match[1];
+                        } else if (responseText.length < 200) {
+                            errorMessage = responseText.replace(/<[^>]*>/g, '').trim();
+                        }
+                    }
+                }
+                throw new Error(errorMessage);
             }
             
             // Handle empty responses (e.g., for DELETE)
@@ -96,14 +113,20 @@ class APIClient {
                 return { success: true };
             }
             
-            const data = JSON.parse(text);
-            
-            // Check for API-level errors
-            if (data.error === true || data.success === false) {
-                throw new Error(data.message || 'Réponse API non réussie');
+            try {
+                const data = JSON.parse(text);
+                
+                // Check for API-level errors
+                if (data.error === true || data.success === false) {
+                    throw new Error(data.message || 'Réponse API non réussie');
+                }
+                
+                return data;
+            } catch (parseError) {
+                // If JSON parsing fails, treat as generic error
+                console.error('Erreur de parsing JSON:', parseError);
+                throw new Error('Réponse serveur invalide - le format de retour n\'est pas du JSON valide');
             }
-            
-            return data;
             
         } catch (error) {
             console.error(`Erreur API pour ${endpoint}:`, error);

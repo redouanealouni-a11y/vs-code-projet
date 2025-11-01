@@ -1,7 +1,65 @@
 <?php
 
+// ✅ AJOUT : Bufferiser la sortie pour nettoyer tout HTML inattendu
+ob_start();
+
+// ✅ AJOUT : Supprimer les erreurs affichées (évite HTML dans JSON)
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
+error_reporting(E_ALL);
+
+// ✅ AJOUT : Définir ALLOWED_ORIGIN si non défini (pour éviter notice "Undefined constant ALLOWED_ORIGIN")
+if (!defined('ALLOWED_ORIGIN')) {
+    define('ALLOWED_ORIGIN', '*'); // Autorise tout (pour dev), ou remplace par 'http://localhost:8080' pour sécurité
+}
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../classes/Transaction.php';
+
+// ✅ AJOUT : Fonction utilitaire pour parser l'input (manquante)
+function get_request_input() {
+    $input = null;
+    $method = $_SERVER['REQUEST_METHOD'];
+    
+    if ($method === 'POST' || $method === 'PUT' || $method === 'PATCH') {
+        $rawInput = file_get_contents('php://input');
+        if (!empty($rawInput)) {
+            $input = json_decode($rawInput, true);
+        }
+    }
+    
+    // Fallback sur $_POST si JSON invalide ou vide
+    if (empty($input)) {
+        $input = $_POST;
+    }
+    
+    return is_array($input) ? $input : [];
+}
+
+// ✅ AJOUT : Fonctions utilitaires pour handleError et jsonResponse (si non définies ailleurs)
+if (!function_exists('handleError')) {
+    function handleError($message, $statusCode = 400) {
+        if (ob_get_level()) ob_clean(); // Nettoie buffer
+        http_response_code($statusCode);
+        header('Content-Type: application/json; charset=utf-8'); // Force JSON
+        echo json_encode([
+            'success' => false,
+            'error' => true,
+            'message' => $message
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
+if (!function_exists('jsonResponse')) {
+    function jsonResponse($data, $statusCode = 200) {
+        if (ob_get_level()) ob_clean(); // Nettoie buffer
+        http_response_code($statusCode);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
 
 if (php_sapi_name() !== 'cli') {
     header('Content-Type: application/json; charset=utf-8');
