@@ -7293,7 +7293,7 @@ async function loadFournisseursForAchat() {
             data.data.forEach(fournisseur => {
                 const option = document.createElement('option');
                 option.value = fournisseur.id;
-                option.textContent = `${fournisseur.code || ''} ${fournisseur.raison_sociale}`;
+                option.textContent = fournisseur.raison_sociale;
                 select.appendChild(option);
             });
         }
@@ -7342,7 +7342,7 @@ async function loadCategoriesForAchat() {
             data.data.forEach(categorie => {
                 const option = document.createElement('option');
                 option.value = categorie.id;
-                option.textContent = categorie.name;
+                option.textContent = categorie.nom;
                 select.appendChild(option);
             });
         }
