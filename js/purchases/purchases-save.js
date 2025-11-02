@@ -106,32 +106,24 @@ async function saveAchatFromForm(event) {
     event.preventDefault();
     console.log('📝 Soumission du formulaire d\'achat...');
     
-    // Validation supplémentaire des champs visibles requis
+    // ✅ VALIDATION SIMPLIFIÉE - SEULS 4 CHAMPS OBLIGATOIRES
+    // Les autres champs sont maintenant FACULTATIFS et ne bloquent plus l'enregistrement
+    
     const statutPayment = document.getElementById('achat-statut')?.value;
     const datePaiementField = document.getElementById('achat-date-paiement');
-    const compteField = document.getElementById('achat-compte');
-    const montantPayeField = document.getElementById('achat-montant-payé');
     
-    if (statutPayment && statutPayment !== 'non_paye') {
-        // Vérifier que les champs requis visibles sont remplis
-        const errors = [];
-        
+    if (statutPayment && statutPayment === 'paye') {
+        // ✅ UNIQUEMENT la date de paiement est requise quand statut = 'paye'
         if (datePaiementField?.hasAttribute('required') && !datePaiementField.value) {
-            errors.push('Date de paiement requise');
-        }
-        if (compteField?.hasAttribute('required') && !compteField.value) {
-            errors.push('Compte/Caisse requis');
-        }
-        if (montantPayeField?.hasAttribute('required') && !montantPayeField.value) {
-            errors.push('Montant payé requis');
-        }
-        
-        if (errors.length > 0) {
-            console.warn('⚠️ Validation échouée:', errors);
-            showNotification('Champs requis: ' + errors.join(', '), 'warning');
+            console.warn('⚠️ Date de paiement requise pour statut "payé"');
+            showNotification('Date de paiement requise quand le statut est "Payé"', 'warning');
             return;
         }
     }
+    
+    // ✅ COMPTE BANCAIRE N'EST PLUS OBLIGATOIRE
+    // ✅ MONTANT PAYÉ N'EST PLUS OBLIGATOIRE  
+    // ✅ TOUS LES AUTRES CHAMPS SONT FACULTATIFS
     
     const continueAfter = event.submitter?.dataset.continue === 'true';
     const result = await saveAchat(continueAfter);

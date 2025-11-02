@@ -32,30 +32,52 @@ class Transaction
      */
     public function create($data)
     {
-        $errors = validateRequired($data, ['type', 'description', 'amount', 'account_id']);
+        // ✅ VALIDATION DIFFÉRENCIÉE - ACCOUNT_ID NON OBLIGATOIRE POUR LES ACHATS
+        if ($data['type'] === 'achat') {
+            // Pour les achats: only type, description, amount are required
+            $errors = validateRequired($data, ['type', 'description', 'amount']);
+            $requiredFieldsText = 'type, description, amount';
+        } else {
+            // Pour les autres transactions: account_id is required
+            $errors = validateRequired($data, ['type', 'description', 'amount', 'account_id']);
+            $requiredFieldsText = 'type, description, amount, account_id';
+        }
+        
         if (!empty($errors)) {
-            throw new Exception(implode(', ', $errors));
+            throw new Exception("Champs requis manquants: " . $errors[0]);
         }
 
         if (!is_numeric($data['amount']) || $data['amount'] <= 0) {
             throw new Exception("Le montant doit être un nombre positif");
         }
 
-        $validTypes = ['recette', 'depense'];
+        // ✅ GESTION DES TYPES AVEC OU SANS ACCOUNT_ID
+        if ($data['type'] === 'achat') {
+            $validTypes = ['achat'];
+        } else {
+            $validTypes = ['recette', 'depense'];
+        }
+        
         if (!in_array($data['type'], $validTypes)) {
             throw new Exception("Type de transaction invalide pour une création simple.");
         }
 
         $this->db->beginTransaction();
         try {
-            $compte = $this->db->fetchOne("SELECT * FROM comptes WHERE id = ? AND is_active = TRUE", [$data['account_id']]);
-            if (!$compte) {
-                throw new Exception("Compte non trouvé");
-            }
+            // ✅ SEULEMENT si account_id est fourni (optionnel pour les achats)
+            if (!empty($data['account_id'])) {
+                $compte = $this->db->fetchOne("SELECT * FROM comptes WHERE id = ? AND is_active = TRUE", [$data['account_id']]);
+                if (!$compte) {
+                    throw new Exception("Compte non trouvé");
+                }
 
-            $newBalance = $this->calculateNewBalance($compte, $data['type'], $data['amount']);
-            $transactionId = $this->insertTransaction($data, $newBalance);
-            $this->updateAccountBalance($data['account_id'], $newBalance);
+                $newBalance = $this->calculateNewBalance($compte, $data['type'], $data['amount']);
+                $transactionId = $this->insertTransaction($data, $newBalance);
+                $this->updateAccountBalance($data['account_id'], $newBalance);
+            } else {
+                // ✅ PAS DE COMPTE SÉLECTIONNÉ - Création sans impact sur le solde
+                $transactionId = $this->insertTransaction($data, 0);
+            }
 
             $this->db->commit();
             return $this->getById($transactionId);

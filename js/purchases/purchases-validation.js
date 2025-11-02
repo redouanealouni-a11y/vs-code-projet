@@ -149,17 +149,13 @@ function validateAchatForm(formData = null) {
     
     const errors = [];
     
-    // Validation des champs obligatoires
+    // ✅ VALIDATION DES 4 CHAMPS OBLIGATOIRES UNIQUEMENT
     if (!formData.fournisseur_id || formData.fournisseur_id === '') {
         errors.push('Le fournisseur est obligatoire');
     }
     
     if (!formData.reference || formData.reference.trim() === '') {
         errors.push('La référence est obligatoire');
-    }
-    
-    if (!formData.description || formData.description.trim() === '') {
-        errors.push('La description est obligatoire');
     }
     
     if (!formData.montant_ttc || formData.montant_ttc <= 0) {
@@ -170,9 +166,19 @@ function validateAchatForm(formData = null) {
         errors.push('La date de facture est obligatoire');
     }
     
-    if (!formData.compte_id || formData.compte_id === '') {
-        errors.push('Le compte bancaire est obligatoire');
-    }
+    // ✅ CHAMPS FACULTATIFS (ne bloquent plus l'enregistrement) :
+    // - Description (facultative)
+    // - Compte bancaire (facultatif)
+    // - Date d'échéance (facultative)
+    // - Montant HT (calculé automatiquement)
+    // - Taux TVA (défaut 20%)
+    // - Remise (optionnelle)
+    // - Timbre (optionnel)
+    // - Mode de paiement (par défaut)
+    // - Statut de paiement (par défaut)
+    // - Date de paiement (optionnelle)
+    // - Notes internes (facultatives)
+    // - Mots-clés (facultatifs)
     
     // Validation des montants
     if (formData.montant_ttc && formData.montant_ttc > 1000000) {
