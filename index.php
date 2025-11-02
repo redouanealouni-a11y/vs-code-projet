@@ -5745,14 +5745,14 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Date de paiement *</label>
-                                    <input type="date" id="achat-date-paiement" name="date_paiement" onchange="updatePaymentStatus()" required>
+                                    <input type="date" id="achat-date-paiement" name="date_paiement" onchange="updatePaymentStatus()">
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>Compte / Caisse *</label>
-                                    <select id="achat-compte" name="compte" onchange="updatePaymentStatus()" required>
+                                    <select id="achat-compte" name="compte" onchange="updatePaymentStatus()">
                                         <option value="">Sélectionner un compte</option>
                                     </select>
                                 </div>

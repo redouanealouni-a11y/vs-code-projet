@@ -106,6 +106,33 @@ async function saveAchatFromForm(event) {
     event.preventDefault();
     console.log('📝 Soumission du formulaire d\'achat...');
     
+    // Validation supplémentaire des champs visibles requis
+    const statutPayment = document.getElementById('achat-statut')?.value;
+    const datePaiementField = document.getElementById('achat-date-paiement');
+    const compteField = document.getElementById('achat-compte');
+    const montantPayeField = document.getElementById('achat-montant-payé');
+    
+    if (statutPayment && statutPayment !== 'non_paye') {
+        // Vérifier que les champs requis visibles sont remplis
+        const errors = [];
+        
+        if (datePaiementField?.hasAttribute('required') && !datePaiementField.value) {
+            errors.push('Date de paiement requise');
+        }
+        if (compteField?.hasAttribute('required') && !compteField.value) {
+            errors.push('Compte/Caisse requis');
+        }
+        if (montantPayeField?.hasAttribute('required') && !montantPayeField.value) {
+            errors.push('Montant payé requis');
+        }
+        
+        if (errors.length > 0) {
+            console.warn('⚠️ Validation échouée:', errors);
+            showNotification('Champs requis: ' + errors.join(', '), 'warning');
+            return;
+        }
+    }
+    
     const continueAfter = event.submitter?.dataset.continue === 'true';
     const result = await saveAchat(continueAfter);
     

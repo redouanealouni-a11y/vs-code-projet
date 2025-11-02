@@ -313,6 +313,25 @@ function updatePaymentStatus() {
         // Mettre à jour l'aide contextuelle
         updatePaymentHelpText();
         
+        // Gérer les champs requis selon le statut
+        const datePaiementField = document.getElementById('achat-date-paiement');
+        const compteField = document.getElementById('achat-compte');
+        const montantPayeField = document.getElementById('achat-montant-payé');
+        
+        if (statut === 'non_paye') {
+            // Supprimer les required pour les champs masqués
+            datePaiementField.removeAttribute('required');
+            compteField.removeAttribute('required');
+            montantPayeField.removeAttribute('required');
+            console.log('🔓 Champs requis supprimés (statut: non_paye)');
+        } else {
+            // Ajouter les required pour les champs visibles
+            datePaiementField.setAttribute('required', 'true');
+            compteField.setAttribute('required', 'true');
+            montantPayeField.setAttribute('required', 'true');
+            console.log('🔒 Champs requis ajoutés (statut:', statut, ')');
+        }
+        
     } catch (error) {
         console.error('❌ Erreur mise à jour statut paiement:', error);
     }
@@ -535,6 +554,9 @@ function initializePaymentTab() {
         
         // Mettre à jour l'aide contextuelle
         updatePaymentHelpText();
+        
+        // Initialiser le statut de paiement (définit les champs requis)
+        updatePaymentStatus();
         
         // Validation initiale
         validatePaymentAmounts();
