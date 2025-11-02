@@ -113,11 +113,11 @@ CREATE TABLE tiers (
 -- Table des transactions
 CREATE TABLE transactions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    type VARCHAR(20) NOT NULL CHECK (type IN ('recette', 'depense', 'virement_debit', 'virement_credit')),
+    type VARCHAR(20) NOT NULL CHECK (type IN ('recette', 'depense', 'virement_debit', 'virement_credit', 'achat')),
     description TEXT NOT NULL,
     amount DECIMAL(15,2) NOT NULL,
     date DATE NOT NULL,
-    account_id UUID NOT NULL REFERENCES comptes(id) ON DELETE CASCADE,
+    account_id UUID NULL REFERENCES comptes(id) ON DELETE SET NULL, -- ✅ NULL autorisé pour les achats sans compte
     tiers_id UUID REFERENCES tiers(id) ON DELETE SET NULL,
     category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
     balance_after DECIMAL(15,2),
