@@ -6253,7 +6253,7 @@ window.switchTransactionTab = switchTransactionTab;
 window.updateTransactionSummary = updateTransactionSummary;
 window.triggerFileUpload = triggerFileUpload;
 window.handleFileSelection = handleFileSelection;
-// window.previewFile = previewFile; // Fonction non définie - commentée
+window.previewFile = previewFile;
 window.removeFile = removeFile;
 window.duplicateTransaction = duplicateTransaction;
 window.scheduleRecurrence = scheduleRecurrence;
@@ -7286,13 +7286,122 @@ window.applyPurchaseFilters = applyPurchaseFilters;
 window.viewPaymentDetails = viewPaymentDetails;
 window.markAsPaid = markAsPaid;
 window.downloadInvoice = downloadInvoice;
-window.addCategory = addCategory;
-window.generatePaymentSchedule = generatePaymentSchedule;
-window.exportPayments = exportPayments;
-window.importPurchasesModal = importPurchasesModal;
 window.viewPurchaseDetails = viewPurchaseDetails;
-window.editPurchase = editPurchase;
-window.deletePurchase = deletePurchase;
+
+// === FONCTIONS UTILITAIRES ===
+/**
+ * Fermer une modal
+ */
+function closeModal(modalId) {
+    try {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.remove();
+            console.log('✅ Modal fermée:', modalId);
+        }
+    } catch (error) {
+        console.error('❌ Erreur lors de la fermeture de la modal:', error);
+    }
+}
+
+/**
+ * Prévisualiser un fichier
+ */
+function previewFile(index) {
+    try {
+        console.log('👁️ Prévisualisation du fichier:', index);
+        showNotification('Fonctionnalité de prévisualisation à implémenter', 'info');
+        
+        // À implémenter selon vos besoins
+        // Ouvrir une modal avec l'aperçu du fichier
+        
+    } catch (error) {
+        console.error('❌ Erreur lors de la prévisualisation:', error);
+        showNotification('Erreur lors de la prévisualisation', 'error');
+    }
+}
+
+// === FONCTIONS DE PAIEMENTS ET FACTURATION ===
+/**
+ * Afficher les détails d'un paiement
+ */
+async function viewPaymentDetails(paymentId) {
+    try {
+        console.log('💳 Affichage des détails du paiement:', paymentId);
+        
+        // À implémenter selon vos besoins
+        const modalHTML = `
+            <div id="paymentModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="modal-content bg-white rounded-lg max-w-2xl w-full mx-4">
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold mb-4">Détails du Paiement</h2>
+                        <p>ID: ${paymentId}</p>
+                        <p>Fonctionnalité à implémenter...</p>
+                        <div class="flex justify-end gap-2 mt-4">
+                            <button onclick="closeModal('paymentModal')" class="px-4 py-2 bg-gray-500 text-white rounded">Fermer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+    } catch (error) {
+        console.error('❌ Erreur:', error);
+        showNotification('Erreur lors de l\'affichage des détails', 'error');
+    }
+}
+
+/**
+ * Marquer une facture comme payée
+ */
+async function markAsPaid(purchaseId) {
+    try {
+        console.log('✅ Marquage de la facture comme payée:', purchaseId);
+        showNotification('Fonctionnalité marquer comme payée à implémenter', 'info');
+        
+        // À implémenter selon vos besoins
+        // Appel API pour mettre à jour le statut de paiement
+        
+    } catch (error) {
+        console.error('❌ Erreur:', error);
+        showNotification('Erreur lors de la mise à jour du statut', 'error');
+    }
+}
+
+/**
+ * Télécharger une facture
+ */
+function downloadInvoice(purchaseId) {
+    try {
+        console.log('📥 Téléchargement de la facture:', purchaseId);
+        showNotification('Fonctionnalité de téléchargement à implémenter', 'info');
+        
+        // À implémenter selon vos besoins
+        // Génération et téléchargement du PDF de facture
+        
+    } catch (error) {
+        console.error('❌ Erreur:', error);
+        showNotification('Erreur lors du téléchargement', 'error');
+    }
+}
+
+/**
+ * Afficher les détails d'un achat
+ */
+async function viewPurchaseDetails(purchaseId) {
+    try {
+        console.log('📋 Affichage des détails de l\'achat:', purchaseId);
+        showNotification('Fonctionnalité d\'affichage des détails à implémenter', 'info');
+        
+        // À implémenter selon vos besoins
+        
+    } catch (error) {
+        console.error('❌ Erreur:', error);
+        showNotification('Erreur lors de l\'affichage des détails', 'error');
+    }
+}
 
 // === NOUVELLES FONCTIONS MODAL ACHAT ===
 /**
