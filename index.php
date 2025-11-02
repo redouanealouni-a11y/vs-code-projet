@@ -5568,13 +5568,13 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Fournisseur *</label>
-                                <select id="achat-fournisseur" required>
+                                <select id="achat-fournisseur" name="fournisseur" required>
                                     <option value="">Sélectionner un fournisseur</option>
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label>Catégorie pièces *</label>
-                                <select id="achat-categorie-pieces" required>
+                                <select id="achat-categorie-pieces" name="categorie_pieces" required>
                                     <option value="">Sélectionner une catégorie</option>
                                     <option value="FOURNITURE">Fournitures</option>
                                     <option value="EQUIPEMENT">Équipement</option>
@@ -5717,7 +5717,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Mode de paiement</label>
-                                    <select id="achat-mode-paiement" onchange="updatePaymentFields()">
+                                    <select id="achat-mode-paiement" name="mode_paiement" onchange="updatePaymentFields()">
                                         <option value="">Sélectionner</option>
                                         <option value="especes">💵 Espèces</option>
                                         <option value="carte_bancaire">💳 Carte bancaire</option>
@@ -5737,7 +5737,7 @@
                                 <div class="form-group">
                                     <label>Montant payé *</label>
                                     <div class="input-with-unit">
-                                        <input type="number" step="0.01" id="achat-montant-payé" 
+                                        <input type="number" step="0.01" id="achat-montant-payé" name="montant_paye" 
                                                onchange="calculatePaymentBalance()" placeholder="0.00">
                                         <span class="unit">€</span>
                                     </div>
@@ -5745,14 +5745,14 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Date de paiement *</label>
-                                    <input type="date" id="achat-date-paiement" onchange="updatePaymentStatus()">
+                                    <input type="date" id="achat-date-paiement" name="date_paiement" onchange="updatePaymentStatus()" required>
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>Compte / Caisse *</label>
-                                    <select id="achat-compte" onchange="updatePaymentStatus()" required>
+                                    <select id="achat-compte" name="compte" onchange="updatePaymentStatus()" required>
                                         <option value="">Sélectionner un compte</option>
                                     </select>
                                 </div>

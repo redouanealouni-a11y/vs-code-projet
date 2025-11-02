@@ -66,7 +66,6 @@ window.updatePaymentFields = updatePaymentFields;
 window.calculatePaymentBalance = calculatePaymentBalance;
 window.initializePaymentTab = initializePaymentTab;
 window.syncTotalAmount = syncTotalAmount;
-}
 
 /**
  * Ferme la modal d'achat (VERSION UNIFIÉE)

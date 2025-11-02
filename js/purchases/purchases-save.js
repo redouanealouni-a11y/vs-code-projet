@@ -112,6 +112,21 @@ async function saveAchatFromForm(event) {
     if (result.success) {
         // Actions post-sauvegarde réussies
         console.log('✅ Achat enregistré depuis le formulaire');
+        
+        // Fermer le modal si ce n'est pas une sauvegarde continue
+        if (!continueAfter) {
+            console.log('🚪 Fermeture du modal après sauvegarde...');
+            closeAchatModal();
+            
+            // Recharger les données d'achats pour afficher le nouvel achat
+            loadAchatsEnregistrements();
+        }
+    } else {
+        // Afficher les erreurs de validation
+        console.error('❌ Erreurs de validation:', result.errors);
+        if (result.errors && result.errors.length > 0) {
+            showNotification('Erreurs de validation: ' + result.errors.join(', '), 'error');
+        }
     }
 }
 
