@@ -137,15 +137,15 @@ async function loadComptesForAchat() {
             
             // Ajouter les comptes
             response.data.forEach(compte => {
-                if (compte.actif) {
+                if (compte.is_active) {
                     const option = document.createElement('option');
                     option.value = compte.id;
-                    option.textContent = `${compte.nom} (${compte.solde.toFixed(2)} €)`;
+                    option.textContent = `${compte.name} (${compte.balance.toFixed(2)} €)`;
                     select.appendChild(option);
                 }
             });
             
-            console.log(`✅ ${response.data.filter(c => c.actif).length} comptes chargés`);
+            console.log(`✅ ${response.data.filter(c => c.is_active).length} comptes chargés`);
         } else {
             console.warn('⚠️ Aucun compte trouvé');
             select.innerHTML = '<option value="">Aucun compte disponible</option>';
