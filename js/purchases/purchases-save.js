@@ -40,13 +40,42 @@ async function saveAchat(continueAfter = false) {
         
         console.log(`${isEdit ? '✏️ Modification' : '➕ Ajout'} achat via ${method} ${url}`);
         
-        // Envoyer la requête
+        // ✅ ENVOYER LES DONNÉES AVEC LES NOMS ATTENDUS PAR LE BACKEND
+        const backendData = {
+            // ✅ NORMALISATION DES NOMS DE CHAMPS POUR LE BACKEND
+            action: 'create_achat', // Active la logique special backend pour achats
+            type: 'achat', // Utiliser 'achat' pour la logique special
+            
+            // ✅ MAPPING DES CHAMPS FRONTEND → BACKEND
+            description: formData.description || '',
+            amount: formData.montant_ttc || 0,
+            date: formData.date_facture || '',
+            tiers_id: formData.fournisseur_id || '',
+            category_id: formData.categorie_id || '',
+            reference: formData.reference || '',
+            
+            // ✅ CHAMPS OPTIONNELS
+            account_id: formData.compte_id || null,
+            payment_method: formData.mode_paiement || '',
+            payment_status: formData.statut_paiement || 'a_payer',
+            payment_date: formData.date_paiement || '',
+            notes: formData.notes_internes || '',
+            due_date: formData.date_echeance || '',
+            general_comments: formData.mots_cles || '',
+            tags: formData.auto_generate_ref ? 'auto-ref' : '',
+            
+            // ✅ AJOUT DES MONTANTS DÉTAILLÉS (optionnels)
+            montant_ht: formData.montant_ht || 0,
+            taux_tva: formData.taux_tva || 0,
+            remise: formData.remise || 0,
+            timbre: formData.timbre || 0
+        };
+        
+        console.log('📊 Données normalisées pour backend:', backendData);
+        
         const response = await apiCall(url, {
             method: method,
-            body: JSON.stringify({
-                ...formData,
-                type: 'achat'
-            })
+            body: JSON.stringify(backendData)
         });
         
         if (response.success) {

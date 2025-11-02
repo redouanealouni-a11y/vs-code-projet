@@ -174,13 +174,14 @@ try {
     elseif ($method === 'POST' && empty($path)) {
         // Gestion spéciale pour les achats
         if (isset($input['action']) && $input['action'] === 'create_achat') {
-            // Calculer l'impact sur le solde (négatif pour les dépenses)
+            // ✅ CALCUL DE L'IMPACT SUR LE SOLDE (optionnel pour les achats)
             $amount = floatval($input['amount'] ?? 0);
-            $balanceImpact = -$amount; // Impact négatif pour les dépenses
+            // Impact négatif seulement si un compte est spécifié, sinon 0
+            $balanceImpact = !empty($input['account_id']) ? -$amount : 0;
             
             // Préparer les données pour l'achat
             $achatData = [
-                'type' => 'depense',
+                'type' => 'achat', // ✅ Utiliser 'achat' pour activer la logique special
                 'description' => $input['description'] ?? '',
                 'amount' => $amount,
                 'date' => $input['date'] ?? date('Y-m-d'),
@@ -197,12 +198,15 @@ try {
                 'balance_impact' => $balanceImpact // Valeur numérique, pas chaîne
             ];
             
-            // Validation des données requises pour l'achat
+            // ✅ VALIDATION DES 4 CHAMPS OBLIGATOIRES UNIQUEMENT POUR LES ACHATS
             $missing = [];
             if (empty($achatData['description'])) $missing[] = 'description';
-            if (empty($achatData['amount'])) $missing[] = 'amount';
-            if (empty($achatData['account_id'])) $missing[] = 'account_id';
+            if (empty($achatData['amount']) || $achatData['amount'] <= 0) $missing[] = 'amount';
+            if (empty($achatData['tiers_id'])) $missing[] = 'tiers_id'; // Fournisseur obligatoire
             if (empty($achatData['date'])) $missing[] = 'date';
+            
+            // ✅ COMPTE BANCAIRE N'EST PLUS OBLIGATOIRE pour les achats
+            // if (empty($achatData['account_id'])) $missing[] = 'account_id'; // SUPPRIMÉ
             
             if (!empty($missing)) {
                 throw new Exception("Données requises manquantes pour l'achat: " . implode(', ', $missing));
