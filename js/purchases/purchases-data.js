@@ -54,12 +54,6 @@ async function loadFournisseursForAchat() {
             console.warn('⚠️ Aucune donnée fournisseur reçue');
             select.innerHTML = '<option value="">Aucun fournisseur disponible</option>';
         }
-            
-            console.log(`✅ ${response.data.length} fournisseurs chargés`);
-        } else {
-            console.warn('⚠️ Aucun fournisseur trouvé');
-            select.innerHTML = '<option value="">Aucun fournisseur disponible</option>';
-        }
     } catch (error) {
         console.error('❌ Erreur lors du chargement des fournisseurs:', error);
         showNotification('Erreur lors du chargement des fournisseurs', 'error');

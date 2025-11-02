@@ -6648,41 +6648,6 @@ async function submitCategoryForm(event) {
 /**
  * Afficher une notification
  */
-function showNotification(message, type = 'success') {
-    // Créer l'élément de notification
-    const notification = document.createElement('div');
-    notification.className = `fixed top-4 right-4 z-50 px-6 py-4 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 ${
-        type === 'success' ? 'bg-green-500 text-white' : 
-        type === 'error' ? 'bg-red-500 text-white' : 
-        'bg-blue-500 text-white'
-    }`;
-    notification.innerHTML = `
-        <div class="flex items-center">
-            <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} mr-3"></i>
-            <span>${message}</span>
-            <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    `;
-    
-    document.body.appendChild(notification);
-    
-    // Animation d'entrée
-    setTimeout(() => {
-        notification.style.transform = 'translateX(0)';
-    }, 100);
-    
-    // Suppression automatique après 5 secondes
-    setTimeout(() => {
-        notification.style.transform = 'translateX(full)';
-        setTimeout(() => {
-            if (notification.parentElement) {
-                notification.remove();
-            }
-        }, 300);
-    }, 5000);
-}
 
 // Event listeners pour l'aperçu en temps réel
 document.addEventListener('DOMContentLoaded', function() {
@@ -7182,6 +7147,15 @@ function loadAchatsRapports() {
 }
 window.updateAchatsDisplay = updateAchatsDisplay;
 // window.openPurchaseModal = openPurchaseModal; // DÉPLACÉ - ligne 8204
+
+/**
+ * Applique les filtres pour les achats (placeholder)
+ */
+function applyPurchaseFilters() {
+    console.log('🔍 Application des filtres d\'achats...');
+    // TODO: Implémenter la logique des filtres d'achats
+    showNotification('Filtres d\'achats appliqués (fonctionnalité à implémenter)', 'info');
+}
 
 /**
  * Ouvre le modal de gestion des fournisseurs
