@@ -35,72 +35,64 @@ async function saveAchat(continueAfter = false) {
         
         // Déterminer l'URL et la méthode selon le mode (ajout/modification)
         const isEdit = editingId !== null;
-        const url = isEdit ? `/transactions.php?id=${editingId}` : '/transactions.php';
-        const method = isEdit ? 'PUT' : 'POST';
+        const url = isEdit ? `/api/pieces_tresorerie.php?action=update_achat&id=${editingId}` : '/api/pieces_tresorerie.php?action=create_achat';
+        const method = 'POST';
         
         console.log(`${isEdit ? '✏️ Modification' : '➕ Ajout'} achat via ${method} ${url}`);
         
-        // ✅ ENVOYER LES DONNÉES AVEC LES NOMS ATTENDUS PAR LE BACKEND
-        const backendData = {
-            // ✅ NORMALISATION DES NOMS DE CHAMPS POUR LE BACKEND
-            action: 'create_achat', // Active la logique special backend pour achats
-            type: 'achat', // Utiliser 'achat' pour la logique special
+        // ✅ ADAPTATION POUR PIÈCES DE TRÉSORERIE (SÉPARATION ACHAT/PAIEMENT)
+        const pieceData = {
+            // ✅ CHAMPS OBLIGATOIRES POUR LA PIÈCE DE TRÉSORERIE
+            Label: formData.description || formData.reference || 'Achat',
+            MontantTTC: formData.montant_ttc || 0,
             
-            // ✅ MAPPING DES CHAMPS FRONTEND → BACKEND
-            description: formData.description || '',
-            amount: formData.montant_ttc || 0,
-            date: formData.date_facture || '',
-            tiers_id: formData.fournisseur_id || '',
-            category_id: formData.categorie_id || '',
-            reference: formData.reference || '',
+            // ✅ MAPPING FRONTEND → BACKEND PIÈCES DE TRÉSORERIE
+            CleTypeDocument: 'facture_achat',
+            CleTiers: formData.fournisseur_id || null,
+            Reference: formData.reference || null,
+            Date: formData.date_facture || new Date().toISOString().split('T')[0],
+            Date2: formData.date_echeance || null, // Date d'échéance
             
             // ✅ CHAMPS OPTIONNELS
-            account_id: formData.compte_id || null,
-            payment_method: formData.mode_paiement || '',
-            payment_status: formData.statut_paiement || 'a_payer',
-            payment_date: formData.date_paiement || '',
-            notes: formData.notes_internes || '',
-            due_date: formData.date_echeance || '',
-            general_comments: formData.mots_cles || '',
-            tags: formData.auto_generate_ref ? 'auto-ref' : '',
+            Note: formData.notes_internes || null,
+            CleCompte: formData.compte_id || null, // Compte bancaire (pas obligatoire)
+            Payement: formData.mode_paiement || null,
+            CleEtatDocument: 'brouillon', // Statut de la pièce
             
-            // ✅ AJOUT DES MONTANTS DÉTAILLÉS (optionnels)
-            montant_ht: formData.montant_ht || 0,
-            taux_tva: formData.taux_tva || 0,
-            remise: formData.remise || 0,
-            timbre: formData.timbre || 0
+            // ✅ CALCULS AUTOMATIQUES
+            MontantHT: formData.montant_ht || Math.round((formData.montant_ttc || 0) / 1.19 * 100) / 100,
+            TotalTVA: formData.taux_tva ? Math.round((formData.montant_ttc || 0) * formData.taux_tva / 100 * 100) / 100 : Math.round((formData.montant_ttc || 0) * 0.19 * 100) / 100,
+            TauxTVA: formData.taux_tva || 19,
+            Remise: formData.remise || 0,
+            RemisePourcent: formData.remise_pourcent || 0,
+            Timbre: formData.timbre || 0,
+            
+            // ✅ MÉTADONNÉES
+            CleDevise: 'XAF',
+            TauxChange: 1.0,
+            bModeTTC: true,
+            Cloture: false
         };
         
-        console.log('📊 Données normalisées pour backend:', backendData);
+        console.log('📊 Données pour pièce de trésorerie:', pieceData);
         
         const response = await apiCall(url, {
             method: method,
-            body: JSON.stringify(backendData)
+            body: JSON.stringify(pieceData)
         });
         
         if (response.success) {
             console.log('✅ Achat sauvegardé avec succès:', response.data);
             
-            // Actualiser les données de l'application
-            if (isEdit) {
-                // Mise à jour d'un achat existant
-                const index = appData.transactions.findIndex(t => t.id === editingId);
-                if (index !== -1) {
-                    appData.transactions[index] = { ...appData.transactions[index], ...response.data };
-                }
-            } else {
-                // Ajout d'un nouvel achat
-                appData.transactions.push(response.data);
-            }
+            // ✅ ADAPTATION POUR PIÈCES DE TRÉSORERIE
+            // Les achats sont maintenant des pièces de trésorerie, pas des transactions
+            const achatData = response.data;
             
             // Afficher une notification de succès
             showNotification(
                 `Achat ${isEdit ? 'modifié' : 'ajouté'} avec succès`, 
                 'success'
             );
-            
-            // Actualiser l'affichage
-            updateAchatsDisplay();
             
             // Fermer ou continuer selon le paramètre
             if (continueAfter) {
@@ -111,7 +103,10 @@ async function saveAchat(continueAfter = false) {
                 editingId = null; // Réinitialiser le mode édition
             }
             
-            return { success: true, data: response.data };
+            // Recharger les données pour afficher les changements
+            loadAchatsEnregistrements();
+            
+            return { success: true, data: achatData };
         } else {
             console.error('❌ Erreur lors de la sauvegarde:', response);
             showNotification(response.message || 'Erreur lors de la sauvegarde', 'error');
