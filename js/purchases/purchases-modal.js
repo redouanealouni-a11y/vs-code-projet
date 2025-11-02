@@ -291,8 +291,18 @@ function updatePaymentStatus() {
             
         } else if (statut === 'partiel' || statut === 'paye') {
             // Afficher les détails de paiement
+            console.log('🔓 Affichage des détails de paiement pour statut:', statut);
             paymentSection.style.display = 'block';
             balanceSection.style.display = 'block';
+            
+            // ✅ CORRECTION : S'assurer que les comptes sont chargés
+            const compteSelect = document.getElementById('achat-compte');
+            if (compteSelect && compteSelect.options.length <= 1) {
+                console.log('🔄 Rechargement des comptes car dropdown vide...');
+                if (typeof loadComptesForAchat === 'function') {
+                    loadComptesForAchat();
+                }
+            }
             
             // Pré-remplir avec le montant total si "payé"
             if (statut === 'paye') {
