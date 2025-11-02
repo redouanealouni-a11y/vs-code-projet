@@ -7182,6 +7182,131 @@ function loadAchatsRapports() {
 }
 window.updateAchatsDisplay = updateAchatsDisplay;
 // window.openPurchaseModal = openPurchaseModal; // DÉPLACÉ - ligne 8204
+
+/**
+ * Ouvre le modal de gestion des fournisseurs
+ */
+async function openSupplierModal() {
+    try {
+        console.log('🏢 Ouverture du modal de gestion des fournisseurs...');
+        
+        // Charger la liste des fournisseurs
+        const response = await apiCall('/tiers.php?type=fournisseur');
+        
+        let fournisseursHTML = '';
+        
+        if (response.success && response.data && response.data.length > 0) {
+            fournisseursHTML = `
+                <div class="space-y-4">
+                    ${response.data.map(fournisseur => `
+                        <div class="border rounded-lg p-4 bg-white shadow-sm">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">
+                                        ${fournisseur.raison_sociale || 'Fournisseur sans nom'}
+                                    </h4>
+                                    <p class="text-gray-600 text-sm">Code: ${fournisseur.code || 'N/A'}</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="editSupplier(${fournisseur.id})" class="btn-icon" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteSupplier(${fournisseur.id})" class="btn-icon text-red-600" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            fournisseursHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-building text-gray-400 text-4xl mb-4"></i>
+                    <p class="text-gray-500">Aucun fournisseur trouvé</p>
+                </div>
+            `;
+        }
+        
+        // Créer et afficher le modal
+        const modalHTML = `
+            <div id="supplierModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="modal-content bg-white rounded-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                    <div class="modal-header border-b px-6 py-4 flex justify-between items-center">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-building mr-2 text-blue-600"></i>Gestion des Fournisseurs
+                        </h3>
+                        <button onclick="closeSupplierModal()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body px-6 py-4">
+                        <div class="mb-4">
+                            <button onclick="addNewSupplier()" class="btn-modern btn-primary-modern">
+                                <i class="fas fa-plus mr-2"></i>Nouveau Fournisseur
+                            </button>
+                        </div>
+                        ${fournisseursHTML}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Supprimer l'ancien modal s'il existe
+        const oldModal = document.getElementById('supplierModal');
+        if (oldModal) {
+            oldModal.remove();
+        }
+        
+        // Ajouter le nouveau modal
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        console.log('✅ Modal de gestion des fournisseurs ouvert');
+        
+    } catch (error) {
+        console.error('❌ Erreur lors de l\'ouverture du modal fournisseur:', error);
+        showNotification('Erreur lors de l\'ouverture du modal fournisseur', 'error');
+    }
+}
+
+/**
+ * Ferme le modal de gestion des fournisseurs
+ */
+function closeSupplierModal() {
+    const modal = document.getElementById('supplierModal');
+    if (modal) {
+        modal.remove();
+        console.log('✅ Modal de gestion des fournisseurs fermé');
+    }
+}
+
+/**
+ * Ajoute un nouveau fournisseur (placeholder)
+ */
+function addNewSupplier() {
+    alert('Fonctionnalité d\'ajout de fournisseur à implémenter');
+    console.log('➕ Ajout d\'un nouveau fournisseur');
+}
+
+/**
+ * Édite un fournisseur (placeholder)
+ */
+function editSupplier(id) {
+    alert(`Édition du fournisseur #${id} - Fonctionnalité à implémenter`);
+    console.log('🔧 Édition du fournisseur:', id);
+}
+
+/**
+ * Supprime un fournisseur (placeholder)
+ */
+function deleteSupplier(id) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce fournisseur ?')) {
+        alert(`Suppression du fournisseur #${id} - Fonctionnalité à implémenter`);
+        console.log('🗑️ Suppression du fournisseur:', id);
+    }
+}
+
 window.openSupplierModal = openSupplierModal;
 window.applyPurchaseFilters = applyPurchaseFilters;
 window.viewPaymentDetails = viewPaymentDetails;

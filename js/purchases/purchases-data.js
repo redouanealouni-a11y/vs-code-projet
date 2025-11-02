@@ -12,6 +12,7 @@
  */
 async function loadFournisseursForAchat() {
     console.log('👥 Chargement des fournisseurs pour achats...');
+    console.log('🔄 Appel API tiers.php?type=fournisseur');
     
     try {
         const select = document.getElementById('achat-fournisseur');
@@ -21,17 +22,38 @@ async function loadFournisseursForAchat() {
         }
         
         const response = await apiCall('/tiers.php?type=fournisseur');
+        console.log('📋 Réponse API fournisseurs:', response);
+        
         if (response.success && response.data) {
+            console.log('✅ Données reçues:', response.data.length, 'fournisseurs');
+            console.log('🔍 Structure premier fournisseur:', response.data[0]);
+            
             // Vider le select
             select.innerHTML = '<option value="">Sélectionner un fournisseur</option>';
             
             // Ajouter les fournisseurs
-            response.data.forEach(fournisseur => {
+            response.data.forEach((fournisseur, index) => {
+                console.log(`🔍 Debug fournisseur ${index + 1}:`, fournisseur);
+                
                 const option = document.createElement('option');
                 option.value = fournisseur.id;
-                option.textContent = `${fournisseur.nom} ${fournisseur.prenom ? '(' + fournisseur.prenom + ')' : ''}`;
+                
+                // Utiliser raison_sociale (colonne PostgreSQL de la table tiers)
+                const nomFournisseur = fournisseur.raison_sociale || 
+                                     fournisseur.nom || 
+                                     'Fournisseur sans nom';
+                                     
+                option.textContent = nomFournisseur;
                 select.appendChild(option);
+                
+                console.log(`✅ Fournisseur ${index + 1} ajouté:`, nomFournisseur);
             });
+            
+            console.log('✅ Tous les fournisseurs chargés avec succès');
+        } else {
+            console.warn('⚠️ Aucune donnée fournisseur reçue');
+            select.innerHTML = '<option value="">Aucun fournisseur disponible</option>';
+        }
             
             console.log(`✅ ${response.data.length} fournisseurs chargés`);
         } else {
