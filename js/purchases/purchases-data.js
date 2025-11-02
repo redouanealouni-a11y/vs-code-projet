@@ -140,7 +140,7 @@ async function loadComptesForAchat() {
                 if (compte.is_active) {
                     const option = document.createElement('option');
                     option.value = compte.id;
-                    option.textContent = `${compte.name} (${compte.balance.toFixed(2)} €)`;
+                    option.textContent = `${compte.name} (${parseFloat(compte.balance).toFixed(2)} €)`;
                     select.appendChild(option);
                 }
             });
