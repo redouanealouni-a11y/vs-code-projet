@@ -7326,11 +7326,28 @@ async function loadFournisseursForAchat() {
         
         if (data.success && data.data && data.data.length > 0) {
             console.log('✅ Ajout des fournisseurs:', data.data.length);
-            data.data.forEach(fournisseur => {
+            console.log('🔍 Debug - Structure du premier fournisseur:', data.data[0]);
+            console.log('🔍 Debug - Toutes les propriétés:', Object.keys(data.data[0] || {}));
+            
+            data.data.forEach((fournisseur, index) => {
+                console.log(`🔍 Debug fournisseur ${index + 1}:`, fournisseur);
+                
                 const option = document.createElement('option');
-                option.value = fournisseur.id;
-                option.textContent = fournisseur.raison_sociale;
+                option.value = fournisseur.id || fournisseur.ID || fournisseur.tiers_id;
+                
+                // Essayer différentes propriétés possibles pour le nom
+                const nomFournisseur = fournisseur.raison_sociale || 
+                                     fournisseur.nom || 
+                                     fournisseur.raison || 
+                                     fournisseur.nom_raison_sociale ||
+                                     fournisseur.display_name ||
+                                     `${fournisseur.nom || ''} ${fournisseur.prenom || ''}`.trim() ||
+                                     'Fournisseur sans nom';
+                                     
+                option.textContent = nomFournisseur;
                 select.appendChild(option);
+                
+                console.log(`✅ Fournisseur ${index + 1} ajouté:`, nomFournisseur);
             });
             console.log('✅ Fournisseurs chargés avec succès');
         } else {
