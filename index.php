@@ -5560,7 +5560,7 @@
                 </button>
             </nav>
 
-            <form id="formNouvelAchat" onsubmit="saveAchat(event)">
+            <form id="formNouvelAchat" onsubmit="saveAchatFromForm(event)">
                 <div class="modal-body">
                     
                     <!-- ONGLET 1: Informations principales -->
