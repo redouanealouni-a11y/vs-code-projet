@@ -116,6 +116,15 @@ function updateAchatRecap() {
         recapTtc.textContent = `TTC: ${ttc.toFixed(2)} €`;
     }
     
+    // Synchroniser les montants avec l'onglet 3 (Paiement & État)
+    if (typeof syncTotalAmount === 'function') {
+        try {
+            syncTotalAmount();
+        } catch (error) {
+            console.warn('⚠️ Impossible de synchroniser avec l\'onglet paiement:', error);
+        }
+    }
+    
     // NOTE: Ne plus appeler calculateFinancialsFromTTC pour éviter la récursion infinie
 }
 

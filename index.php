@@ -5679,38 +5679,130 @@
 
                     <!-- ONGLET 3: Paiement & État -->
                     <div id="tab-payment" class="tab-content">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Mode de paiement</label>
-                                <select id="achat-mode-paiement">
-                                    <option value="especes">Espèces</option>
-                                    <option value="carte_bancaire">Carte bancaire</option>
-                                    <option value="virement">Virement</option>
-                                    <option value="cheque">Chèque</option>
-                                    <option value="autre">Autre</option>
-                                </select>
+                        <!-- Récapitulatif du montant total -->
+                        <div class="payment-summary-card">
+                            <div class="payment-summary-header">
+                                <h3><i class="fas fa-euro-sign"></i> Montant Total</h3>
+                                <div class="total-amount">
+                                    <span id="achat-montant-total-display">0,00 €</span>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label>Compte bancaire *</label>
-                                <select id="achat-compte" required>
-                                    <option value="">Sélectionner un compte</option>
-                                </select>
+                            <div class="payment-summary-details">
+                                <div class="summary-line">
+                                    <span>Montant HT:</span>
+                                    <span id="achat-montant-ht-display">0,00 €</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>TVA:</span>
+                                    <span id="achat-tva-display">0,00 €</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>Total TTC:</span>
+                                    <span id="achat-total-ttc-display" class="font-bold">0,00 €</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label>Statut de paiement</label>
-                            <select id="achat-statut" onchange="updatePaymentStatus()">
-                                <option value="a_payer">À payer</option>
-                                <option value="paye">Payé</option>
-                                <option value="partiellement_paye">Partiellement payé</option>
-                            </select>
+                        <!-- Section État de paiement -->
+                        <div class="payment-status-section">
+                            <h4><i class="fas fa-flag"></i> État de Paiement</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Statut *</label>
+                                    <select id="achat-statut" onchange="updatePaymentStatus()" class="status-select">
+                                        <option value="non_paye">🔴 Non payé</option>
+                                        <option value="partiel">🟡 Partiel</option>
+                                        <option value="paye">🟢 Payé</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mode de paiement</label>
+                                    <select id="achat-mode-paiement" onchange="updatePaymentFields()">
+                                        <option value="">Sélectionner</option>
+                                        <option value="especes">💵 Espèces</option>
+                                        <option value="carte_bancaire">💳 Carte bancaire</option>
+                                        <option value="virement">🏦 Virement</option>
+                                        <option value="cheque">📄 Chèque</option>
+                                        <option value="prelevement">📥 Prélèvement</option>
+                                        <option value="autre">⚙️ Autre</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="form-row" id="payment-date-row" style="display: none;">
+                        <!-- Section Détails de paiement -->
+                        <div class="payment-details-section" id="payment-details-section" style="display: none;">
+                            <h4><i class="fas fa-credit-card"></i> Détails de Paiement</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Montant payé *</label>
+                                    <div class="input-with-unit">
+                                        <input type="number" step="0.01" id="achat-montant-payé" 
+                                               onchange="calculatePaymentBalance()" placeholder="0.00">
+                                        <span class="unit">€</span>
+                                    </div>
+                                    <small class="help-text" id="payment-help"></small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Date de paiement *</label>
+                                    <input type="date" id="achat-date-paiement" onchange="updatePaymentStatus()">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Compte / Caisse *</label>
+                                    <select id="achat-compte" onchange="updatePaymentStatus()" required>
+                                        <option value="">Sélectionner un compte</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Référence paiement</label>
+                                    <input type="text" id="achat-ref-paiement" 
+                                           placeholder="Nº transaction, chèque...">
+                                </div>
+                            </div>
+
+                            <!-- Section Note paiement -->
                             <div class="form-group">
-                                <label>Date de paiement</label>
-                                <input type="date" id="achat-date-paiement">
+                                <label>Note paiement</label>
+                                <textarea id="achat-note-paiement" rows="2" 
+                                          placeholder="Notes facultatives sur le paiement..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Affichage du solde restant -->
+                        <div class="payment-balance-section" id="payment-balance-section" style="display: none;">
+                            <div class="balance-card">
+                                <h4><i class="fas fa-balance-scale"></i> Solde</h4>
+                                <div class="balance-display">
+                                    <div class="balance-item">
+                                        <span>Montant à payer:</span>
+                                        <span id="montant-total-affiche" class="amount">0,00 €</span>
+                                    </div>
+                                    <div class="balance-item">
+                                        <span>Montant payé:</span>
+                                        <span id="montant-payé-affiche" class="amount">0,00 €</span>
+                                    </div>
+                                    <div class="balance-item remainder">
+                                        <span>Reste à payer:</span>
+                                        <span id="reste-a-payer" class="amount">0,00 €</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Historique des paiements (si paiements partiels) -->
+                        <div class="payment-history-section" id="payment-history-section" style="display: none;">
+                            <h4><i class="fas fa-history"></i> Historique des Paiements</h4>
+                            <div class="payment-history-container">
+                                <div class="no-history" id="no-payment-history">
+                                    <i class="fas fa-info-circle"></i>
+                                    <p>Aucun paiement partiel enregistré pour ce achat.</p>
+                                </div>
+                                <div class="payment-history-list" id="payment-history-list" style="display: none;">
+                                    <!-- Les paiements partiels seront affichés ici -->
+                                </div>
                             </div>
                         </div>
                     </div>
