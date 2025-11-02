@@ -7178,25 +7178,66 @@ function resetAchatForm() {
  */
 async function loadFournisseursForAchat() {
     try {
-        const response = await fetch('api/tiers.php?type=fournisseur');
+        console.log('🔄 Chargement des fournisseurs via tiers.php...');
+        console.log('🌐 URL complète:', `${window.location.origin}/baba/api/tiers.php?type=fournisseur`);
+        
+        const response = await fetch(`${window.location.origin}/baba/api/tiers.php?type=fournisseur`);
+        
+        console.log('📡 Réponse fournisseurs:', response.status, response.statusText);
         const data = await response.json();
+        console.log('📋 Données fournisseurs reçues:', data);
         
         const select = document.getElementById('achat-fournisseur');
-        if (!select) return;
+        if (!select) {
+            console.error('❌ Select fournisseur non trouvé');
+            return;
+        }
         
         // Vider le select (garder la première option)
         select.innerHTML = '<option value="">Sélectionner un fournisseur</option>';
         
-        if (data.success && data.data) {
-            data.data.forEach(fournisseur => {
+        if (data.success && data.data && data.data.length > 0) {
+            console.log('✅ Ajout des fournisseurs:', data.data.length);
+            console.log('🔍 Debug - Structure du premier fournisseur:', data.data[0]);
+            console.log('🔍 Debug - Toutes les propriétés:', Object.keys(data.data[0] || {}));
+            
+            data.data.forEach((fournisseur, index) => {
+                console.log(`🔍 Debug fournisseur ${index + 1}:`, fournisseur);
+                
                 const option = document.createElement('option');
-                option.value = fournisseur.id;
-                option.textContent = `${fournisseur.code || ''} ${fournisseur.raison_sociale}`;
+                option.value = fournisseur.id || fournisseur.ID || fournisseur.tiers_id;
+                
+                // Essayer différentes propriétés possibles pour le nom
+                const nomFournisseur = fournisseur.raison_sociale || 
+                                     fournisseur.nom || 
+                                     fournisseur.raison || 
+                                     fournisseur.nom_raison_sociale ||
+                                     fournisseur.display_name ||
+                                     `${fournisseur.nom || ''} ${fournisseur.prenom || ''}`.trim() ||
+                                     'Fournisseur sans nom';
+                                     
+                option.textContent = nomFournisseur;
                 select.appendChild(option);
+                
+                console.log(`✅ Fournisseur ${index + 1} ajouté:`, nomFournisseur);
             });
+            console.log('✅ Fournisseurs chargés avec succès');
+        } else {
+            console.warn('⚠️ Aucune donnée de fournisseur reçue, ajout option par défaut');
+            const option = document.createElement('option');
+            option.value = '1';
+            option.textContent = 'Fournisseur par défaut';
+            select.appendChild(option);
         }
     } catch (error) {
-        console.error('Erreur lors du chargement des fournisseurs:', error);
+        console.error('❌ Erreur lors du chargement des fournisseurs:', error);
+        
+        // Ajouter une option par défaut en cas d'erreur
+        const select = document.getElementById('achat-fournisseur');
+        if (select) {
+            select.innerHTML = '<option value="">Erreur de chargement - Sélectionner manuellement</option>';
+        }
+        
         showNotification('Erreur lors du chargement des fournisseurs', 'error');
     }
 }
@@ -7206,8 +7247,13 @@ async function loadFournisseursForAchat() {
  */
 async function loadCategoriesForAchat() {
     try {
-        const response = await fetch('api/categories.php');
+        console.log('🏷️ Chargement des catégories via categories.php...');
+        console.log('🌐 URL complète:', `${window.location.origin}/baba/api/categories.php`);
+        
+        const response = await fetch(`${window.location.origin}/baba/api/categories.php`);
+        console.log('📡 Réponse catégories:', response.status, response.statusText);
         const data = await response.json();
+        console.log('📋 Données catégories reçues:', data);
         
         const select = document.getElementById('achat-categorie-pieces');
         if (!select) return;
@@ -7229,12 +7275,142 @@ async function loadCategoriesForAchat() {
 }
 
 /**
+ * Ouvre le modal de gestion des fournisseurs
+ */
+async function openSupplierModal() {
+    try {
+        console.log('🏢 Ouverture du modal de gestion des fournisseurs...');
+        
+        // Charger la liste des fournisseurs
+        const response = await fetch(`${window.location.origin}/baba/api/tiers.php?type=fournisseur`);
+        const data = await response.json();
+        
+        let fournisseursHTML = '';
+        
+        if (data.success && data.data && data.data.length > 0) {
+            fournisseursHTML = `
+                <div class="space-y-4">
+                    ${data.data.map(fournisseur => `
+                        <div class="border rounded-lg p-4 bg-white shadow-sm">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">
+                                        ${fournisseur.raison_sociale || fournisseur.nom || 'Fournisseur sans nom'}
+                                    </h4>
+                                    <p class="text-gray-600 text-sm">Code: ${fournisseur.code || 'N/A'}</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="editSupplier(${fournisseur.id})" class="btn-icon" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteSupplier(${fournisseur.id})" class="btn-icon text-red-600" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            fournisseursHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-building text-gray-400 text-4xl mb-4"></i>
+                    <p class="text-gray-500">Aucun fournisseur trouvé</p>
+                </div>
+            `;
+        }
+        
+        // Créer et afficher le modal
+        const modalHTML = `
+            <div id="supplierModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="modal-content bg-white rounded-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                    <div class="modal-header border-b px-6 py-4 flex justify-between items-center">
+                        <h3 class="text-xl font-semibold">
+                            <i class="fas fa-building mr-2 text-blue-600"></i>Gestion des Fournisseurs
+                        </h3>
+                        <button onclick="closeSupplierModal()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body px-6 py-4">
+                        <div class="mb-4">
+                            <button onclick="addNewSupplier()" class="btn-modern btn-primary-modern">
+                                <i class="fas fa-plus mr-2"></i>Nouveau Fournisseur
+                            </button>
+                        </div>
+                        ${fournisseursHTML}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Supprimer l'ancien modal s'il existe
+        const oldModal = document.getElementById('supplierModal');
+        if (oldModal) {
+            oldModal.remove();
+        }
+        
+        // Ajouter le nouveau modal
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        console.log('✅ Modal de gestion des fournisseurs ouvert');
+        
+    } catch (error) {
+        console.error('❌ Erreur lors de l\'ouverture du modal fournisseur:', error);
+        showNotification('Erreur lors de l\'ouverture du modal fournisseur', 'error');
+    }
+}
+
+/**
+ * Ferme le modal de gestion des fournisseurs
+ */
+function closeSupplierModal() {
+    const modal = document.getElementById('supplierModal');
+    if (modal) {
+        modal.remove();
+        console.log('✅ Modal de gestion des fournisseurs fermé');
+    }
+}
+
+/**
+ * Ajoute un nouveau fournisseur (placeholder)
+ */
+function addNewSupplier() {
+    alert('Fonctionnalité d\'ajout de fournisseur à implémenter');
+    console.log('➕ Ajout d\'un nouveau fournisseur');
+}
+
+/**
+ * Édite un fournisseur (placeholder)
+ */
+function editSupplier(id) {
+    alert(`Édition du fournisseur #${id} - Fonctionnalité à implémenter`);
+    console.log('🔧 Édition du fournisseur:', id);
+}
+
+/**
+ * Supprime un fournisseur (placeholder)
+ */
+function deleteSupplier(id) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce fournisseur ?')) {
+        alert(`Suppression du fournisseur #${id} - Fonctionnalité à implémenter`);
+        console.log('🗑️ Suppression du fournisseur:', id);
+    }
+}
+
+/**
  * Charge les comptes dans le select de l'achat
  */
 async function loadComptesForAchat() {
     try {
-        const response = await fetch('api/comptes.php');
+        console.log('🏦 Chargement des comptes via comptes.php...');
+        console.log('🌐 URL complète:', `${window.location.origin}/baba/api/comptes.php`);
+        
+        const response = await fetch(`${window.location.origin}/baba/api/comptes.php`);
+        console.log('📡 Réponse comptes:', response.status, response.statusText);
         const data = await response.json();
+        console.log('📋 Données comptes reçues:', data);
         
         const select = document.getElementById('achat-compte');
         if (!select) return;

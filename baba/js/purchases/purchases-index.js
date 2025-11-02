@@ -61,8 +61,32 @@ window.collectAchatData = collectAchatData;
 /**
  * Fonctions de sauvegarde et documents disponibles globalement
  */
-window.saveAchat = saveAchat;
-window.saveAchatFromForm = saveAchatFromForm;
+
+// Fonction fallback au cas où saveAchatFromForm ne serait pas définie
+if (typeof saveAchatFromForm === 'undefined') {
+    console.warn('⚠️ saveAchatFromForm pas définie, création fallback');
+    window.saveAchatFromForm = async function(event) {
+        event.preventDefault();
+        console.log('📝 Fallback: Soumission du formulaire d\'achat...');
+        alert('Fonction saveAchatFromForm en cours de chargement...');
+    };
+} else {
+    console.log('✅ saveAchatFromForm définie correctement');
+    window.saveAchatFromForm = saveAchatFromForm;
+}
+
+// Fonction fallback au cas où saveAchat ne serait pas définie
+if (typeof saveAchat === 'undefined') {
+    console.warn('⚠️ saveAchat pas définie, création fallback');
+    window.saveAchat = async function() {
+        console.log('📝 Fallback: Sauvegarde de l\'achat...');
+        return { success: false, message: 'Fonction saveAchat en cours de chargement...' };
+    };
+} else {
+    console.log('✅ saveAchat définie correctement');
+    window.saveAchat = saveAchat;
+}
+
 window.handleAchatFileSelection = handleAchatFileSelection;
 window.uploadAchatDocument = uploadAchatDocument;
 window.duplicateCurrentAchat = duplicateCurrentAchat;
