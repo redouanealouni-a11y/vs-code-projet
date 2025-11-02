@@ -40,38 +40,30 @@ async function saveAchat(continueAfter = false) {
         
         console.log(`${isEdit ? '✏️ Modification' : '➕ Ajout'} achat via ${method} ${url}`);
         
-        // ✅ ADAPTATION POUR PIÈCES DE TRÉSORERIE (SÉPARATION ACHAT/PAIEMENT)
+        // ✅ CORRECTION: Utiliser les noms exacts des colonnes de la base de données
         const pieceData = {
-            // ✅ CHAMPS OBLIGATOIRES POUR LA PIÈCE DE TRÉSORERIE
-            Label: formData.description || formData.reference || 'Achat',
-            MontantTTC: formData.montant_ttc || 0,
-            
-            // ✅ MAPPING FRONTEND → BACKEND PIÈCES DE TRÉSORERIE
-            CleTypeDocument: 'facture_achat',
-            CleTiers: formData.fournisseur_id || null,
-            Reference: formData.reference || null,
-            Date: formData.date_facture || new Date().toISOString().split('T')[0],
-            Date2: formData.date_echeance || null, // Date d'échéance
+            // ✅ MAPPING EXACT SELON LE SCHÉMA DB
+            cletypedocument: 'facture_achat',
+            cletiers: formData.fournisseur_id || null,
+            clecompte: formData.compte_id || null, // Nullable - pas obligatoire pour l'achat
+            label: formData.description || formData.reference || 'Achat',
+            date: formData.date_facture || new Date().toISOString().split('T')[0],
+            dateecheance: formData.date_echeance || null, // Date d'échéance
+            montantttc: formData.montant_ttc || 0,
             
             // ✅ CHAMPS OPTIONNELS
-            Note: formData.notes_internes || null,
-            CleCompte: formData.compte_id || null, // Compte bancaire (pas obligatoire)
-            Payement: formData.mode_paiement || null,
-            CleEtatDocument: 'brouillon', // Statut de la pièce
+            reference: formData.reference || null,
+            note: formData.notes_internes || null,
+            noteinterne: formData.mots_cles || null,
+            payement: formData.mode_paiement || 'especes',
+            cleetatdocument: 'brouillon', // Statut de la pièce
             
             // ✅ CALCULS AUTOMATIQUES
-            MontantHT: formData.montant_ht || Math.round((formData.montant_ttc || 0) / 1.19 * 100) / 100,
-            TotalTVA: formData.taux_tva ? Math.round((formData.montant_ttc || 0) * formData.taux_tva / 100 * 100) / 100 : Math.round((formData.montant_ttc || 0) * 0.19 * 100) / 100,
-            TauxTVA: formData.taux_tva || 19,
-            Remise: formData.remise || 0,
-            RemisePourcent: formData.remise_pourcent || 0,
-            Timbre: formData.timbre || 0,
-            
-            // ✅ MÉTADONNÉES
-            CleDevise: 'XAF',
-            TauxChange: 1.0,
-            bModeTTC: true,
-            Cloture: false
+            montantht: formData.montant_ht || Math.round((formData.montant_ttc || 0) / 1.19 * 100) / 100,
+            tauxtva: formData.taux_tva || 19,
+            totaltva: formData.taux_tva ? Math.round((formData.montant_ttc || 0) * formData.taux_tva / 100 * 100) / 100 : Math.round((formData.montant_ttc || 0) * 0.19 * 100) / 100,
+            remise: formData.remise || 0,
+            timbre: formData.timbre || 0
         };
         
         console.log('📊 Données pour pièce de trésorerie:', pieceData);

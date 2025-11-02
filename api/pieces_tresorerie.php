@@ -480,98 +480,106 @@ function getPieceById($db, $id) {
 /**
  * Créer une nouvelle pièce de trésorerie
  */
+/**
+ * Créer une nouvelle pièce de trésorerie avec les noms exacts de colonnes DB
+ */
 function createPiece($db, $input) {
-    // Validation des champs obligatoires
-    requiredFields($input, ['Label', 'MontantTTC']);
+    // ✅ VALIDATION: Champs obligatoires selon schéma DB
+    if (empty($input['label'])) {
+        throw new Exception("Le champ 'label' est obligatoire");
+    }
+    if (!isset($input['montantttc']) || $input['montantttc'] <= 0) {
+        throw new Exception("Le champ 'montantttc' doit être supérieur à 0");
+    }
     
-    $amount = floatval($input['MontantTTC'] ?? 0);
-    
+    // ✅ INSERTION avec les noms exacts de colonnes
     $stmt = $db->prepare("
         INSERT INTO pieces_tresorerie (
-            CleTypeDocument, CleTiers, Reference, Date, Date2, Label, Note,
-            MontantHT, RemisePourcent, Remise, TotalTVA, Timbre,
-            MontantTTC, Payement, Marge, Cloture, RefAssocie,
-            CleUser, CleCommercial, CleMode, CleDevise, TauxChange,
-            CleCompte, CleEtatDocument, DateEtat, bModeTTC, BaseRistourne
+            cletypedocument, cletiers, clecompte, 
+            label, date, dateecheance, datepaiement,
+            montantht, tauxtva, totaltva, montantttc, 
+            remise, timbre, payement,
+            note, noteinterne, reference, motscles
         ) VALUES (
-            :CleTypeDocument, :CleTiers, :Reference, :Date, :Date2, :Label, :Note,
-            :MontantHT, :RemisePourcent, :Remise, :TotalTVA, :Timbre,
-            :MontantTTC, :Payement, :Marge, :Cloture, :RefAssocie,
-            :CleUser, :CleCommercial, :CleMode, :CleDevise, :TauxChange,
-            :CleCompte, :CleEtatDocument, :DateEtat, :bModeTTC, :BaseRistourne
-        ) RETURNING *
+            :cletypedocument, :cletiers, :clecompte,
+            :label, :date, :dateecheance, :datepaiement,
+            :montantht, :tauxtva, :totaltva, :montantttc,
+            :remise, :timbre, :payement,
+            :note, :noteinterne, :reference, :motscles
+        ) RETURNING cledocument
     ");
     
     $params = [
-        ':CleTypeDocument' => $input['CleTypeDocument'] ?? 'facture_achat',
-        ':CleTiers' => $input['CleTiers'] ?? null,
-        ':Reference' => $input['Reference'] ?? null,
-        ':Date' => $input['Date'] ?? date('Y-m-d'),
-        ':Date2' => $input['Date2'] ?? null,
-        ':Label' => $input['Label'],
-        ':Note' => $input['Note'] ?? null,
-        ':MontantHT' => floatval($input['MontantHT'] ?? $amount / 1.19),
-        ':RemisePourcent' => floatval($input['RemisePourcent'] ?? 0),
-        ':Remise' => floatval($input['Remise'] ?? 0),
-        ':TotalTVA' => floatval($input['TotalTVA'] ?? $amount * 0.19 / 1.19),
-        ':Timbre' => floatval($input['Timbre'] ?? 0),
-        ':MontantTTC' => $amount,
-        ':Payement' => $input['Payement'] ?? null,
-        ':Marge' => floatval($input['Marge'] ?? 0),
-        ':Cloture' => $input['Cloture'] ?? false,
-        ':RefAssocie' => $input['RefAssocie'] ?? null,
-        ':CleUser' => $input['CleUser'] ?? null,
-        ':CleCommercial' => $input['CleCommercial'] ?? null,
-        ':CleMode' => $input['CleMode'] ?? null,
-        ':CleDevise' => $input['CleDevise'] ?? 'XAF',
-        ':TauxChange' => floatval($input['TauxChange'] ?? 1.0),
-        ':CleCompte' => $input['CleCompte'] ?? null,
-        ':CleEtatDocument' => $input['CleEtatDocument'] ?? 'brouillon',
-        ':DateEtat' => $input['DateEtat'] ?? date('Y-m-d'),
-        ':bModeTTC' => $input['bModeTTC'] ?? true,
-        ':BaseRistourne' => floatval($input['BaseRistourne'] ?? 0)
+        ':cletypedocument' => $input['cletypedocument'] ?? 'facture_achat',
+        ':cletiers' => $input['cletiers'] ?? null,
+        ':clecompte' => $input['clecompte'] ?? null,
+        ':label' => $input['label'],
+        ':date' => $input['date'] ?? date('Y-m-d'),
+        ':dateecheance' => $input['dateecheance'] ?? null,
+        ':datepaiement' => $input['datepaiement'] ?? null,
+        ':montantht' => floatval($input['montantht'] ?? 0),
+        ':tauxtva' => floatval($input['tauxtva'] ?? 19),
+        ':totaltva' => floatval($input['totaltva'] ?? 0),
+        ':montantttc' => floatval($input['montantttc'] ?? 0),
+        ':remise' => floatval($input['remise'] ?? 0),
+        ':timbre' => floatval($input['timbre'] ?? 0),
+        ':payement' => $input['payement'] ?? 'especes',
+        ':note' => $input['note'] ?? null,
+        ':noteinterne' => $input['noteinterne'] ?? null,
+        ':reference' => $input['reference'] ?? null,
+        ':motscles' => $input['motscles'] ?? null
     ];
     
-    $stmt->execute($params);
-    return $stmt->fetch(PDO::FETCH_ASSOC);
+    $result = $stmt->execute($params);
+    
+    if (!$result) {
+        throw new Exception('Erreur lors de l\'insertion de la pièce de trésorerie');
+    }
+    
+    $pieceData = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $pieceData['cledocument'] ?? $pieceData;
 }
 
 /**
  * Créer un achat (action spécifique pour les achats)
  */
 function createAchat($db, $input) {
-    // Validation des champs obligatoires pour un achat
-    requiredFields($input, ['Label', 'MontantTTC']);
+    // ✅ VALIDATION: Accepter les noms exacts de colonnes DB
+    // Vérifier soit les noms en minuscule (format DB), soit avec majuscules (legacy)
+    $label = $input['label'] ?? $input['Label'] ?? null;
+    $montantttc = $input['montantttc'] ?? $input['MontantTTC'] ?? null;
     
-    // Conversion de la structure achat vers piece_tresorerie
+    if (!$label) {
+        throw new Exception("Le champ 'label' est obligatoire");
+    }
+    if (!$montantttc) {
+        throw new Exception("Le champ 'montantttc' est obligatoire");
+    }
+    
+    // ✅ CONVERSION: Utiliser les noms exacts de la base de données
     $pieceInput = [
-        'CleTypeDocument' => 'facture_achat',
-        'CleTiers' => $input['CleTiers'] ?? null,
-        'Reference' => $input['Reference'] ?? null,
-        'Date' => $input['Date'] ?? date('Y-m-d'),
-        'Date2' => $input['Date2'] ?? null, // Date d'échéance
-        'Label' => $input['Label'],
-        'Note' => $input['Note'] ?? null,
-        'MontantHT' => $input['MontantHT'] ?? null,
-        'RemisePourcent' => $input['RemisePourcent'] ?? 0,
-        'Remise' => $input['Remise'] ?? 0,
-        'TotalTVA' => $input['TotalTVA'] ?? null,
-        'Timbre' => $input['Timbre'] ?? 0,
-        'MontantTTC' => $input['MontantTTC'],
-        'Payement' => $input['Payement'] ?? $input['mode_paiement'] ?? null,
-        'Marge' => null, // Pas applicable pour les achats
-        'Cloture' => false,
-        'RefAssocie' => $input['RefAssocie'] ?? null,
-        'CleUser' => $input['CleUser'] ?? null,
-        'CleCommercial' => null,
-        'CleMode' => $input['CleMode'] ?? null,
-        'CleDevise' => $input['CleDevise'] ?? 'XAF',
-        'TauxChange' => floatval($input['TauxChange'] ?? 1.0),
-        'CleCompte' => $input['CleCompte'] ?? $input['compte_id'] ?? null,
-        'CleEtatDocument' => 'brouillon',
-        'DateEtat' => date('Y-m-d'),
-        'bModeTTC' => true,
-        'BaseRistourne' => null
+        // ✅ CHAMPS OBLIGATOIRES SELON SCHÉMA DB
+        'cletypedocument' => $input['cletypedocument'] ?? 'facture_achat',
+        'label' => $label,
+        'montantttc' => $montantttc,
+        
+        // ✅ CHAMPS LIÉS
+        'cletiers' => $input['cletiers'] ?? null,
+        'clecompte' => $input['clecompte'] ?? null,
+        'reference' => $input['reference'] ?? null,
+        'date' => $input['date'] ?? date('Y-m-d'),
+        'dateecheance' => $input['dateecheance'] ?? null,
+        'note' => $input['note'] ?? null,
+        'noteinterne' => $input['noteinterne'] ?? null,
+        'payement' => $input['payement'] ?? 'especes',
+        'cleetatdocument' => $input['cleetatdocument'] ?? 'brouillon',
+        
+        // ✅ CALCULS ET MONTANTS
+        'montantht' => $input['montantht'] ?? round($montantttc / 1.19 * 100) / 100,
+        'tauxtva' => $input['tauxtva'] ?? 19,
+        'totaltva' => $input['totaltva'] ?? round($montantttc * 0.19 / 1.19 * 100) / 100,
+        'remise' => $input['remise'] ?? 0,
+        'timbre' => $input['timbre'] ?? 0
     ];
     
     return createPiece($db, $pieceInput);
